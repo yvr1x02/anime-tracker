@@ -20,6 +20,7 @@ Con Next.js (ADR-0001) le richieste possono partire dal server o dal browser:
 |---|---|---|---|
 | Home (stagione) | Server | 6 ore | Uguale per tutti e cambia poco |
 | Dettaglio | Server | 1 ora | Uguale per tutti e indicizzabile; prossimo episodio e numero di episodi cambiano durante la stagione |
+| Stessa premessa nel Dettaglio (M11) | Server, **una richiesta** dopo quella del Dettaglio | 1 ora | Come il Dettaglio, con cui si aggiorna; se fallisce la sezione manca e il Dettaglio resta |
 | Studio e doppiatore (M11) | Server, **una richiesta** per pagina | 1 giorno | Uguali per tutti; le opere di uno studio o i ruoli di un doppiatore cambiano di rado |
 | Calendario | Server, per settimana, **una richiesta** (vedi "Calendario") | 1 ora | Uguale per tutti; gli orari possono essere spostati. Il filtro "solo la mia lista" si applica nel browser |
 | Ricerca (pagina e ricerca rapida di M7, filtri di M11) | Browser, direttamente ad AniList | — | Ogni ricerca è diversa; ogni visitatore usa il proprio limite. I filtri sono menu a scelta: una richiesta per scelta, nessuna mentre si scrive |

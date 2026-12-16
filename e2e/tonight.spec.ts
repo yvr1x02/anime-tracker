@@ -84,3 +84,31 @@ test("a problem is said once: the visible message is the live region itself", as
   await expect(picker(page).getByText(text)).toHaveCount(1);
   await expect(picker(page).getByRole("button", { name: "Riprova" })).toBeVisible();
 });
+
+test("Pesca a caso shows one candidate for the time, Pesca ancora another, focus following (M11)", async ({ page }) => {
+  await page.goto("/");
+  await times(page).getByRole("button", { name: "Serata intera" }).click();
+  await expect(picker(page).getByRole("article")).toHaveCount(3);
+  const all = ["Hoshi no Kioku", "Serie in corso", "Lista personalizzata", "Film lungo"];
+
+  await picker(page).getByRole("button", { name: "Pesca a caso" }).click();
+  await expect(picker(page).getByRole("article")).toHaveCount(1);
+  const first = await picker(page).getByRole("article").getByRole("heading").textContent();
+  expect(all).toContain(first);
+  await expect(picker(page).getByRole("status")).toHaveText(`Pescato a caso per la serata intera: ${first}`);
+  await expect(picker(page).getByRole("button", { name: "Pesca ancora" })).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(picker(page).getByRole("article").getByRole("heading")).not.toHaveText(first!);
+  await expect(picker(page).getByRole("button", { name: "Pesca ancora" })).toBeFocused();
+
+  await picker(page).getByRole("button", { name: "Torna alle proposte" }).click();
+  await expect(picker(page).getByRole("status")).toHaveText("3 proposte per la serata intera");
+  await expect(picker(page).getByRole("button", { name: "Pesca a caso" })).toBeFocused();
+
+  // A new time starts from its proposals, the focus on the time chosen.
+  await picker(page).getByRole("button", { name: "Pesca a caso" }).click();
+  await times(page).getByRole("button", { name: "2 ore" }).click();
+  await expect(picker(page).getByRole("status")).toHaveText(/proposte per 2 ore/);
+  await expect(times(page).getByRole("button", { name: "2 ore" })).toBeFocused();
+});

@@ -208,3 +208,24 @@ test.describe("Studio e doppiatori (M11)", () => {
     });
   }
 });
+
+test.describe("Stessa premessa (M11)", () => {
+  test("shows anime sharing at least two main tags, never adult ones, with the tags in common", async ({ page }) => {
+    await page.goto("/anime/1");
+    const section = page.getByRole("region", { name: "Stessa premessa" });
+    const cards = section.getByRole("listitem");
+
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("Serie in corso");
+    await expect(cards.first()).toContainText("In comune: Time Travel, Space");
+    await expect(section.getByText("Film lungo")).toHaveCount(0);
+    await expect(section.getByText("Solo per adulti")).toHaveCount(0);
+    await expect(section.getByText("Twist Ending")).toHaveCount(0);
+  });
+
+  test("an anime without tags has no Stessa premessa", async ({ page }) => {
+    await page.goto("/anime/4");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Stessa premessa" })).toHaveCount(0);
+  });
+});
