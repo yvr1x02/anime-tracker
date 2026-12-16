@@ -122,6 +122,7 @@ Ordine del piano: Dove vederlo e trailer, pagine di studi e doppiatori, filtri n
 
 - **Dove vederlo e trailer nel Dettaglio** (SPEC, "Dettaglio"): `externalLinks` e `trailer` aggiunti alla query del Dettaglio, nessuna richiesta in più; logica in `src/lib/watch.ts` con test. La CSP ammette i frame solo da `youtube-nocookie.com` e `dailymotion.com` (ADR-0005).
 - **Pagine di studi e doppiatori** (SPEC, "Studio e doppiatori"): personaggi e doppiatori aggiunti alla query del Dettaglio; due query nuove (`StudioAnime`, `StaffAnime`), una per pagina, in cache un giorno (ADR-0003). Logica in `src/lib/people.ts` con test.
+- **Filtri nella Ricerca** (SPEC, "Ricerca"): la query della ricerca accetta genere, formato, stato, anno e ordine, inviati solo se scelti; logica in `src/lib/search-filters.ts` con test. Nessuna richiesta in più: una per scelta, mai a ogni tasto (ADR-0003).
 
 ## Dopo la v1
 

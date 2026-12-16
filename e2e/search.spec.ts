@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { mockAniList, searchResults } from "./anilist-browser";
+import { mockAniList, requestVariables, searchResults } from "./anilist-browser";
 
 const ok = { status: 200, media: searchResults };
 
@@ -148,4 +148,50 @@ test("results sit under a Risultati heading, so headings go h1, h2, h3", async (
   await expect(page.getByRole("heading", { level: 3, name: "Hoshi no Kioku" })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withRules(["heading-order"]).analyze();
   expect(violations).toEqual([]);
+});
+
+test.describe("filters (M11)", () => {
+  test("a filter searches at once, goes in the address and shows in the results line", async ({ page }) => {
+    const searches = await mockAniList(page, [ok]);
+    await page.goto("/ricerca?q=hoshi");
+    await expect(page.getByRole("article")).toHaveCount(2);
+
+    await page.getByRole("combobox", { name: "Genere" }).selectOption({ label: "Fantascienza" });
+    await expect(page.getByRole("status")).toHaveText("2 risultati per «hoshi» · Fantascienza");
+    await expect(page).toHaveURL("/ricerca?q=hoshi&genere=Sci-Fi");
+    expect(requestVariables(searches).at(-1)).toEqual({ search: "hoshi", genre: "Sci-Fi", sort: ["SEARCH_MATCH"], perPage: 24 });
+  });
+
+  test("without a title, filters alone search by popularity", async ({ page }) => {
+    const searches = await mockAniList(page, [ok]);
+    await page.goto("/ricerca");
+    await expect(page.getByRole("combobox", { name: "Ordine" })).toHaveValue("");
+    await expect(page.getByRole("combobox", { name: "Ordine" }).locator("option").first()).toHaveText("Popolarità");
+
+    await page.getByRole("combobox", { name: "Formato" }).selectOption({ label: "Film" });
+    await page.getByRole("combobox", { name: "Anno" }).selectOption("2025");
+    await expect(page.getByRole("status")).toHaveText("2 risultati con i filtri Film · 2025");
+    await expect(page).toHaveURL("/ricerca?formato=MOVIE&anno=2025");
+    expect(requestVariables(searches).at(-1)).toEqual({ format: "MOVIE", seasonYear: 2025, sort: ["POPULARITY_DESC"], perPage: 24 });
+  });
+
+  test("an address with filters fills them and searches once; Togli i filtri keeps the order", async ({ page }) => {
+    const searches = await mockAniList(page, [ok]);
+    await page.goto("/ricerca?q=hoshi&stato=FINISHED&ordine=punteggio&genere=Hentai");
+
+    await expect(page.getByRole("combobox", { name: "Stato" })).toHaveValue("FINISHED");
+    await expect(page.getByRole("combobox", { name: "Genere" })).toHaveValue("");
+    await expect(page.getByRole("article")).toHaveCount(2);
+    expect(requestVariables(searches)).toEqual([{ search: "hoshi", status: "FINISHED", sort: ["SCORE_DESC"], perPage: 24 }]);
+
+    await page.getByRole("button", { name: "Togli i filtri" }).click();
+    await expect(page).toHaveURL("/ricerca?q=hoshi&ordine=punteggio");
+    await expect(page.getByRole("button", { name: "Togli i filtri" })).toHaveCount(0);
+  });
+
+  test("no results with filters says which filters, and coming back keeps them", async ({ page }) => {
+    await mockAniList(page, [{ status: 200, media: [] }]);
+    await page.goto("/ricerca?genere=Mecha");
+    await expect(page.getByRole("status")).toHaveText("Nessun anime con i filtri Mecha. Prova a toglierne qualcuno.");
+  });
 });
