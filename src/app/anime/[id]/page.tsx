@@ -10,10 +10,11 @@ import { DataFreshness } from "@/components/data-freshness";
 import { KanjiBackdrop } from "@/components/kanji-backdrop";
 import { DetailListAction } from "@/components/list-actions";
 import { TrailerPlayer } from "@/components/trailer-player";
+import { SamePremise } from "@/components/same-premise";
 import { NextEpisode, UpcomingEpisodes } from "@/components/upcoming-episodes";
 import { WhereToWatch } from "@/components/where-to-watch";
 import { AniListError } from "@/lib/anilist/client";
-import { AnimeDetailQuery } from "@/lib/anilist/queries";
+import { AnimeDetailQuery, SamePremiseQuery } from "@/lib/anilist/queries";
 import { requestAniListCached } from "@/lib/anilist/server";
 import {
   animeTitle,
@@ -29,6 +30,7 @@ import { coverTintProps } from "@/lib/cover-tint";
 import { descriptionToParagraphs } from "@/lib/description";
 import { pageContainer } from "@/lib/page-container";
 import { castRows } from "@/lib/people";
+import { premiseTags, QUERY_TAGS, samePremise } from "@/lib/premise";
 import { streamingLinks, trailerVideo } from "@/lib/watch";
 
 // ADR-0003: detail data is cached for one hour.
@@ -53,6 +55,20 @@ const getAnime = cache(async (rawId: string) => {
     throw error;
   }
 });
+
+/**
+ * "Stessa premessa" (M11): a second request, cached as the Detail. If it fails the Detail still shows, without
+ * the section: it is a suggestion, not the page's content.
+ */
+async function getSamePremise(id: number, tags: string[]) {
+  if (tags.length === 0) return [];
+  try {
+    const { data } = await requestAniListCached(SamePremiseQuery, { id, tags: tags.slice(0, QUERY_TAGS) }, REVALIDATE_SECONDS);
+    return samePremise(tags, data.Page?.media);
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({ params }: PageProps<"/anime/[id]">): Promise<Metadata> {
   const { anime } = await getAnime((await params).id);
@@ -87,6 +103,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
   const watchLinks = streamingLinks(anime.externalLinks);
   const trailer = trailerVideo(anime.trailer);
   const cast = castRows(anime.characters?.edges);
+  const premise = await getSamePremise(anime.id, premiseTags(anime.tags));
 
   return (
     <article className={tint.className} style={tint.style}>
@@ -228,6 +245,11 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
           <DataFreshness fetchedAt={fetchedAt} maxAgeSeconds={REVALIDATE_SECONDS} />
         </aside>
       </div>
+      {premise.length > 0 && (
+        <div className={`${pageContainer} pb-24`}>
+          <SamePremise items={premise} />
+        </div>
+      )}
     </article>
   );
 }

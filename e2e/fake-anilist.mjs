@@ -40,6 +40,13 @@ const anime = {
       { id: 105, url: "https://old.example/hoshi", site: "Chiuso", type: "STREAMING", language: null, color: null, icon: null, isDisabled: true },
     ],
     trailer: { id: "Tr41ler-di_Prova", site: "youtube" },
+    // Stessa premessa (M11): a spoiler tag never counts; "Serie in corso" shares two main tags, "Film lungo" one.
+    tags: [
+      { name: "Time Travel", rank: 95, isMediaSpoiler: false, isGeneralSpoiler: false, isAdult: false },
+      { name: "Twist Ending", rank: 99, isMediaSpoiler: true, isGeneralSpoiler: false, isAdult: false },
+      { name: "Space", rank: 85, isMediaSpoiler: false, isGeneralSpoiler: false, isAdult: false },
+      { name: "Amnesia", rank: 70, isMediaSpoiler: false, isGeneralSpoiler: false, isAdult: false },
+    ],
     // Personaggi e doppiatori (M11): a voice actor with two roles, a character with none, one with no name (left out).
     characters: {
       edges: [
@@ -82,6 +89,7 @@ const anime = {
     duration: 24,
     nextAiringEpisode: { episode: 6, airingAt: startedAt + 3 * 24 * HOUR },
     genres: ["Action", "Sci-Fi"],
+    tags: [{ name: "Space", rank: 80, isMediaSpoiler: false, isGeneralSpoiler: false, isAdult: false }, { name: "Time Travel", rank: 70, isMediaSpoiler: false, isGeneralSpoiler: false, isAdult: false }],
     // As the real AniList does inside a list, isMain lets a broadcaster through: Statistiche leaves it out.
     studios: {
       nodes: [
@@ -99,6 +107,7 @@ const anime = {
     episodes: 1,
     duration: 150,
     genres: ["Romance"],
+    tags: [{ name: "Amnesia", rank: 90, isMediaSpoiler: false, isGeneralSpoiler: false, isAdult: false }],
     studios: { nodes: [{ id: 11, name: "Studio Notte", isAnimationStudio: true }] },
   },
   // A light-novel-length title, in romaji and English, for the Detail's line clamp. Only reachable by its address.
@@ -123,7 +132,7 @@ const anime = {
     airingSchedule: { nodes: [] },
   },
   // Adult anime: the app must never show it, so queries ask for isAdult: false.
-  3: { id: 3, isAdult: true, title: { romaji: "Solo per adulti" } },
+  3: { id: 3, isAdult: true, title: { romaji: "Solo per adulti" }, tags: [{ name: "Space", rank: 90, isMediaSpoiler: false, isGeneralSpoiler: false, isAdult: false }, { name: "Time Travel", rank: 90, isMediaSpoiler: false, isGeneralSpoiler: false, isAdult: false }] },
 };
 
 // OAuth values come from playwright.config.ts (e2e/secrets.ts), so tests and fake agree.
@@ -448,6 +457,15 @@ http
             };
         response.writeHead(data ? 200 : 404, { "Content-Type": "application/json" });
         response.end(JSON.stringify(data ? { data } : notFound));
+        return;
+      }
+      // Stessa premessa (M11): like AniList, anime other than this one with any of the tags at rank 60 or more.
+      if (query.includes("query SamePremise")) {
+        const media = Object.values(anime)
+          .filter(({ id, isAdult, tags = [] }) => id !== variables.id && !isAdult && tags.some((tag) => variables.tags.includes(tag.name) && tag.rank >= 60))
+          .map(({ id, tags }) => ({ ...listMedia(id), tags }));
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end(JSON.stringify({ data: { Page: { media } } }));
         return;
       }
       if (failures[variables?.id] > 0) {

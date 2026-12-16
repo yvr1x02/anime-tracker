@@ -50,6 +50,13 @@ export const AnimeDetailQuery = graphql(`
         id
         site
       }
+      tags {
+        name
+        rank
+        isMediaSpoiler
+        isGeneralSpoiler
+        isAdult
+      }
       characters(sort: [ROLE, RELEVANCE, ID], perPage: 8) {
         edges {
           role
@@ -414,6 +421,46 @@ export const StaffAnimeQuery = graphql(`
             type
             isAdult
           }
+        }
+      }
+    }
+  }
+`);
+
+// M11: "Stessa premessa" in the Detail. Anime with at least one of the main tags, most popular first; the page
+// keeps those sharing the most (lib/premise.ts). One request per Detail, cached as the Detail (ADR-0003).
+export const SamePremiseQuery = graphql(`
+  query SamePremise($id: Int!, $tags: [String]!) {
+    Page(page: 1, perPage: 30) {
+      media(type: ANIME, isAdult: false, id_not: $id, tag_in: $tags, minimumTagRank: 60, sort: [POPULARITY_DESC]) {
+        id
+        status
+        title {
+          romaji
+          english
+          native
+        }
+        coverImage {
+          medium
+          large
+          extraLarge
+          color
+        }
+        format
+        season
+        seasonYear
+        episodes
+        duration
+        nextAiringEpisode {
+          episode
+          airingAt
+        }
+        tags {
+          name
+          rank
+          isMediaSpoiler
+          isGeneralSpoiler
+          isAdult
         }
       }
     }
