@@ -27,7 +27,7 @@ Node 22 (`engines` in `package.json`).
 | Comando | Cosa fa |
 |---|---|
 | `npm ci` | Installa le dipendenze dal lockfile |
-| `npx playwright install --only-shell chromium` | Scarica il Chromium senza finestra per i test end-to-end (una volta per macchina, fuori dal repository) |
+| `npx playwright install --only-shell chromium` | Scarica il Chromium senza finestra per i test end-to-end (una volta per macchina, fuori dal repository). Dove non si può scaricare, `PLAYWRIGHT_CHROME_PATH=/percorso/di/chrome` usa un Chrome installato |
 | `npm run dev` | Server di sviluppo su `http://localhost:3000`; prima rigenera i tipi GraphQL |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Rigenera i tipi di route e GraphQL, poi `tsc --noEmit` |

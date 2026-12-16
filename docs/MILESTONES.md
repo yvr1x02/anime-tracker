@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità di `e2e/accessibility.spec.ts` (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge.
 
-**Milestone attiva:** M8
+**Milestone attiva:** M9
 
 ## M0 — Fondamenta (completata il 2026-11-19)
 
@@ -95,6 +95,17 @@ Piano approvato il 2026-11-24. Esito di ogni passo:
 9. Chiusura: questo resoconto e il testo della PR.
 
 Facoltativi, da valutare dopo la chiusura: misura a CPU 4× degli altri effetti, animazione con Avanti, striscia a 390px, peso di Noto Sans JP, `sitemap.xml`, `LICENSE`.
+
+## M9 — Produzione (piano del 2026-12-16)
+
+Richiesta del 2026-12-16: portare l'app "a un livello successivo", prendendo spunto dalle funzionalità di Ju saw it?, migliorando la grafica e rendendola pronta per la produzione. Piano proposto: M9 produzione, M10 grafica (anteprima da approvare prima del codice), M11 funzionalità da Ju saw it?, M12 lingue (solo italiano e inglese, decisione del 2026-12-16) e Wrapped.
+
+- **Header di sicurezza** (ADR-0005): CSP, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, senza `X-Powered-By`; controllati da `e2e/production.spec.ts`, che verifica anche che la CSP non blocchi nulla.
+- **App installabile:** manifest, icone (anche *maskable*), `apple-touch-icon`, `theme-color`.
+- **CI** su GitHub Actions: lint, tipi, test unitari ed end-to-end su ogni pull request.
+- **LCP della Home da telefono** (5,6 s in M8): `preconnect` all'host delle copertine e `fetchpriority="high"` sulla copertina in evidenza. Da misurare di nuovo sulla produzione dopo il merge (da qui `vercel.app` non è raggiungibile).
+- `PLAYWRIGHT_CHROME_PATH` per usare un Chrome installato dove Playwright non scarica il suo.
+- **Aperti (utente):** `ANILIST_DEMO_USERNAME` su Vercel (da M8, la lista demo in produzione risponde 404); prova del login in produzione; scelta della licenza.
 
 ## Dopo la v1
 

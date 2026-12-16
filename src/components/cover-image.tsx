@@ -5,6 +5,7 @@ type Props = {
   title: string;
   /** `sizes` attribute: how wide the cover is drawn at each breakpoint. */
   sizes: string;
+  /** The page's largest image (LCP): loaded at once and before the others. */
   eager?: boolean;
   className?: string;
 };
@@ -40,6 +41,7 @@ export function CoverImage({ cover, title, sizes, eager = false, className = "" 
       width={460}
       height={690}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       decoding="async"
       className={`${frame} object-cover`}
     />
