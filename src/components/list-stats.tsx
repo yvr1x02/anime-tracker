@@ -28,7 +28,7 @@ export function ListStats({ entries, own = false }: { entries: ListEntry[]; own?
     <>
       <dl className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {numbers.map(({ label, value }) => (
-          <div key={label} className="flex flex-col-reverse rounded-panel bg-surface px-5 py-4">
+          <div key={label} className="panel-soft flex flex-col-reverse rounded-panel bg-surface px-5 py-4">
             <dt className="text-small text-ink-muted">{label}</dt>
             <dd className="text-h2 tabular-nums">{value}</dd>
           </div>

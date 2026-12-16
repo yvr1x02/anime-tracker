@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk } from "next/font/google";
+import { Anton, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountMenu } from "@/components/account-menu";
@@ -8,7 +8,7 @@ import { BackFromDetail } from "@/components/cover-transition";
 import { ListEditingProvider } from "@/components/list-editing";
 import { QueryProvider } from "@/components/query-provider";
 import { SearchButton } from "@/components/search-button";
-import { PhoneNav, SiteNav } from "@/components/site-nav";
+import { BottomNav, SiteNav } from "@/components/site-nav";
 import { pageContainer } from "@/lib/page-container";
 import "./globals.css";
 
@@ -16,6 +16,14 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin", "latin-ext"],
   display: "swap",
   variable: "--font-space-grotesk",
+});
+
+// Titles of pages and sections (docs/DESIGN.md, "Neon manga"): one weight, condensed, set in capitals.
+const anton = Anton({
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-anton",
 });
 
 export const metadata: Metadata = {
@@ -37,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="it" className={spaceGrotesk.variable}>
+    <html lang="it" className={`${spaceGrotesk.variable} ${anton.variable}`}>
       <head>
         {/* Covers come from AniList's image host: open the connection before the first <img> asks for it (LCP). */}
         <link rel="preconnect" href="https://s4.anilist.co" crossOrigin="" />
@@ -51,15 +59,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {/* Around the header too: the quick search in it shares the search cache with /ricerca. */}
         <QueryProvider>
-          <header className="site-header sticky top-0 z-40 h-16 border-b border-border bg-bg">
+          <header className="site-header sticky top-0 z-40 h-16">
             <div className={`${pageContainer} flex h-full items-center justify-between gap-4`}>
-              <Link
-                href="/"
-                className="flex min-h-11 items-center rounded-control text-h3 whitespace-nowrap"
-              >
+              <Link href="/" className="site-logo flex min-h-11 items-center gap-3 rounded-control whitespace-nowrap">
+                <span aria-hidden="true" className="site-logo-mark">
+                  ア
+                </span>
                 Anime Tracker
               </Link>
-              {/* Same order on screen and for the keyboard: navigation, Cerca, account; on phones Menu comes last. */}
+              {/* Same order on screen and for the keyboard: navigation, Cerca, account. On phones the items are in BottomNav. */}
               <div className="flex min-w-0 items-center sm:gap-2">
                 <SiteNav />
                 <SearchButton />
@@ -67,7 +75,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Suspense fallback={null}>
                   <AccountMenu />
                 </Suspense>
-                <PhoneNav />
               </div>
             </div>
           </header>
@@ -78,7 +85,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <BackFromDetail />
           </main>
         </QueryProvider>
-        <footer className="border-t border-border">
+        <BottomNav />
+        <footer className="site-footer border-t-3 border-ink">
           <p className={`${pageContainer} py-8 text-small text-ink-muted`}>
             Anime Tracker è un client non ufficiale per AniList, non affiliato
             ad AniList. Dati forniti da{" "}

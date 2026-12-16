@@ -85,7 +85,8 @@ test.describe("In onda ora", () => {
 
     for (const box of await strip.getByRole("link").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height)))
       expect(box).toBeGreaterThanOrEqual(44);
-    expect((await strip.boundingBox())!.height).toBe(44);
+    // The 44px row inside its 3px ink border (M10).
+    expect((await strip.boundingBox())!.height).toBe(50);
   });
 
   test.use({ timezoneId: "Europe/Rome" });

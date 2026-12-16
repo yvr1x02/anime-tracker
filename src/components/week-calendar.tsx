@@ -240,7 +240,7 @@ function EpisodeRow({ episode, aired, nowMark }: { episode: ScheduledEpisode; ai
             cover={{ medium: episode.media.coverImage?.medium ?? null, large: episode.media.coverImage?.large ?? null, extraLarge: null }}
             title={title}
             sizes="(min-width: 1024px) 7.5rem, 6rem"
-            className="rounded-[0.5rem] text-h2"
+            className="border-2 border-ink text-h2"
           />
           <span className="flex min-w-0 flex-col gap-1">
             <time dateTime={toISO(episode.airingAt)} className="text-h3 tabular-nums">

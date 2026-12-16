@@ -1,4 +1,4 @@
-# DESIGN — Notte di Tokyo
+# DESIGN — Notte di Tokyo, Neon manga da M10
 
 **Stato:** approvato
 **Data:** 2026-11-19
@@ -6,6 +6,21 @@
 Questo documento basta per implementare l'interfaccia. Le verifiche indicate come "nell'anteprima" sono state fatte su un prototipo HTML usato per l'approvazione, che resta fuori dal repository.
 
 Direzione visiva di Anime Tracker: notte viola su cui si accendono pochi colori al neon. L'impatto viene da tipografia grande, copertine in primo piano e un movimento continuo e fluido; la chiarezza viene dalla parsimonia degli accenti e da un movimento che spiega invece di decorare.
+
+## Neon manga (M10, 2026-12-16)
+
+Direzione scelta dall'utente il 2026-12-16 tra tre proposte e un mix, sulla [tela delle direzioni](https://claude.ai/artifact/JHeYB1pEYg8TjSMVuTvP5c) (tavole "A+B · Neon manga" e "A+B · Telefono"): la notte viola e i bagliori al neon di Notte di Tokyo con le **vignette di una tavola manga**. Palette, contrasti, tinta dalla copertina e movimento restano quelli qui sotto; cambia ciò che segue, e dove questa sezione contraddice il resto del documento vale questa.
+
+- **Vignette.** I pannelli principali hanno un bordo di 3px e un'ombra piena senza sfocatura (`.panel`: bordo `ink`, ombra 8px `cyan`; `.panel-soft`: bordo `border-strong`, ombra 5px nera). Angoli quasi vivi: `--radius-panel` e `--radius-control` a 2px.
+- **Card dell'anime.** Bordo 3px `border-strong` e ombra nera di 5px; con hover o focus il bordo diventa `pink`, l'ombra `ink` e compare un alone rosa. L'inclinazione al puntatore resta.
+- **Anime in evidenza.** Bordo `pink`, ombra piena `ink` di 8px e l'alone della tinta della copertina (rosa senza copertina); etichetta "N. 1 della stagione" su un blocco rosa; testo allineato in alto, così il prossimo episodio, che conosce solo il browser, non sposta nulla.
+- **Retino.** Sul fondo della pagina un retino di puntini `border-strong` al 20% ogni 14px; nella vignetta della stagione un disco di retino rosa che sfuma. Decorativi: il contrasto si misura sul fondo pieno.
+- **Tipografia.** Titoli di pagina e di sezione (`text-display-xl`, `text-display`, `text-h1`, `text-h2`) in **Anton** (Google Fonts con `next/font`, peso 400, `latin` e `latin-ext`), in maiuscolo; il resto resta in Space Grotesk. Nella Home l'anno della stagione è rosa con un bagliore (`.neon-pink`).
+- **Pulsanti.** Bordo 2px; il primario è rosa con ombra piena `ink` e alone; il filtro scelto è `ink` con ombra rosa; premere sposta il pulsante sulla propria ombra (2px) invece di rimpicciolirlo.
+- **Header.** Bordo inferiore 3px `ink`, fondo semitrasparente sfocato; il logo è un quadrato rosa con ア (decorativo) e il nome in Anton. La voce attiva ha una barra rosa di 3px con bagliore.
+- **Striscia "in onda ora".** Una fascia con bordo `ink` e l'etichetta su un blocco `cyan` (testo `on-accent`): 44px di voci più il bordo, 50px in tutto, anche nel segnaposto del server.
+- **Barra in basso** (sotto i 640px, sostituisce il menu a scomparsa di M7, come in Ju saw it?): fissa in fondo, 64px più l'area sicura, bordo superiore 3px `ink`, quattro voci (Home, La mia lista, Calendario, Statistiche) con icona e nome; la voce attiva è rosa con una barra in alto. La pagina lascia lo spazio in basso. In alto restano nome, lente e "Accedi"/"Esci".
+- **Calendario.** Giorni con bordo 2px e il bordo superiore di 4px (`cyan` per oggi); il giorno scelto è `ink` con ombra rosa. Le righe degli episodi sono vignette `.panel-soft`.
 
 ## Principi
 
@@ -168,7 +183,7 @@ AniList fornisce `Media.title.native` (`String`, facoltativo), verificato nello 
 - **Voci (da M7):** La mia lista, Calendario, Statistiche. "Ricerca" non è più una voce: c'è il pulsante "Cerca".
 - **Pulsante "Cerca"** (M7), tra la navigazione e l'account. Da 640px: testo "Cerca" con accanto la scorciatoia in un `<kbd>` (`label`, bordo `border-strong`, raggio 4px): "⌘K" su Mac, "Ctrl K" altrove, scritta solo nel browser che sa su che sistema gira. Sotto i 640px: solo l'icona della lente, 44×44px, con nome accessibile "Cerca". Apre la ricerca rapida; ha `aria-haspopup="dialog"` e `aria-keyshortcuts="Meta+K Control+K"`. Senza JavaScript è un link a `/ricerca`.
 - A destra della navigazione, l'account: "Accedi" in ciano, che porta a `/accesso`; da collegati, il nome in `small` `ink-muted` e il pulsante "Esci" (un `<form method="post">`). Compare solo nel browser, perché il nome viene da un cookie (ADR-0004).
-- **Sotto i 640px: menu a scomparsa** (M7; fino a M6 la navigazione scorreva in orizzontale). Una riga: nome dell'app, lente, "Accedi"/"Esci" e il pulsante "Menu" (icona e testo, 44px di altezza; sotto i 360px solo l'icona, 44×44px, con il nome "Menu" per i lettori di schermo, perché la riga stia in 320px come chiede WCAG 1.4.10, decisione del 2026-11-24). Segue il pattern APG "disclosure navigation", **non** `role="menu"`: il pulsante ha `aria-expanded` e `aria-controls`; il pannello si apre sotto l'header, a tutta larghezza, fondo `surface` e bordo inferiore `border`, con le voci una per riga (altezza 48px) e la voce attiva segnata con `aria-current="page"` e una barretta `ink` a sinistra. Esc chiude il menu e riporta il focus sul pulsante; anche portare il focus fuori dal menu o scegliere una voce lo chiude. Il nome dell'utente non compare. L'header resta su una riga, alto 64px, anche a 360px.
+- **Sotto i 640px: barra in basso da M10** (vedi "Neon manga"). Fino a M10: **menu a scomparsa** (M7; fino a M6 la navigazione scorreva in orizzontale). Una riga: nome dell'app, lente, "Accedi"/"Esci" e il pulsante "Menu" (icona e testo, 44px di altezza; sotto i 360px solo l'icona, 44×44px, con il nome "Menu" per i lettori di schermo, perché la riga stia in 320px come chiede WCAG 1.4.10, decisione del 2026-11-24). Segue il pattern APG "disclosure navigation", **non** `role="menu"`: il pulsante ha `aria-expanded` e `aria-controls`; il pannello si apre sotto l'header, a tutta larghezza, fondo `surface` e bordo inferiore `border`, con le voci una per riga (altezza 48px) e la voce attiva segnata con `aria-current="page"` e una barretta `ink` a sinistra. Esc chiude il menu e riporta il focus sul pulsante; anche portare il focus fuori dal menu o scegliere una voce lo chiude. Il nome dell'utente non compare. L'header resta su una riga, alto 64px, anche a 360px.
 - Sotto l'header, solo nella Home, c'è la striscia "in onda ora" (vedi la sezione dedicata).
 
 ## Pulsanti e filtri

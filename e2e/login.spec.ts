@@ -123,19 +123,18 @@ test("logout from another site is refused", async ({ page, context }) => {
 
 test("on a 360px phone the header stays on one line, logged out and in", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  // Since M7 the items sit behind Menu: the row holds the name, the lens, Accedi or Esci, and Menu.
+  // Since M10 the items are in the bar at the bottom: the row holds the name, the lens and Accedi or Esci.
   const fits = async () => {
-    await expect(header(page).getByRole("button", { name: "Menu" })).toBeVisible();
     await expect(header(page).getByRole("button", { name: "Cerca", exact: true })).toBeVisible();
-    const { scroll, width, headerHeight, menuHeight } = await page.evaluate(() => ({
+    const { scroll, width, headerHeight, searchHeight } = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
       width: window.innerWidth,
       headerHeight: document.querySelector("header")!.getBoundingClientRect().height,
-      menuHeight: document.querySelector("header button[aria-expanded]")!.getBoundingClientRect().height,
+      searchHeight: document.querySelector("header button[aria-keyshortcuts]")!.getBoundingClientRect().height,
     }));
     expect(scroll).toBeLessThanOrEqual(width);
     expect(headerHeight).toBe(64);
-    expect(menuHeight).toBe(44);
+    expect(searchHeight).toBe(44);
   };
 
   await page.goto("/lista");

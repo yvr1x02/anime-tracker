@@ -92,7 +92,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
                 title={title}
                 sizes="(min-width: 768px) 18rem, min(18rem, 100vw - 2rem)"
                 eager
-                className="detail-cover max-w-72 rounded-panel"
+                className="detail-cover max-w-72 rounded-panel border-3 border-ink"
               />
             </DetailCover>
             <div>
@@ -175,7 +175,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
         </div>
 
         <aside aria-label="Scheda" className="flex flex-col gap-4 self-start lg:sticky lg:top-[88px]">
-          <section aria-labelledby="informazioni" className="rounded-panel bg-surface px-6 py-5">
+          <section aria-labelledby="informazioni" className="panel-soft rounded-panel bg-surface px-6 py-5">
             <h2 id="informazioni" className="text-h3">
               Informazioni
             </h2>
@@ -196,7 +196,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
           </section>
 
           {studios.length > 0 && (
-            <section aria-labelledby="studi" className="rounded-panel bg-surface px-6 py-5">
+            <section aria-labelledby="studi" className="panel-soft rounded-panel bg-surface px-6 py-5">
               <h2 id="studi" className="text-h3">
                 Studi
               </h2>

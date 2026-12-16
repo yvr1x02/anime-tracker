@@ -68,13 +68,13 @@ test("the header has La mia lista, Calendario and Statistiche, then Cerca with i
   const search = page.getByRole("banner").getByRole("button", { name: "Cerca", exact: true });
   await expect(search).toHaveAttribute("aria-keyshortcuts", "Meta+K Control+K");
   await expect(search.locator("kbd")).toHaveText(/^(⌘K|Ctrl K)$/);
-  await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
+  await expect(page.locator(".bottom-nav")).toBeHidden();
 });
 
 test.describe("header on a 360px phone", () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
-  test("one row: the lens named Cerca, Accedi and Menu, with no sideways scroll", async ({ page }) => {
+  test("one row: the name, the lens named Cerca and Accedi, with no sideways scroll", async ({ page }) => {
     await page.goto("/");
     const header = page.getByRole("banner");
 
@@ -85,41 +85,28 @@ test.describe("header on a 360px phone", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   });
 
-  test("Menu opens the items from the keyboard; Esc closes it and focus goes back to the button", async ({ page }) => {
+  test("the bar at the bottom has the four places, the current one marked, each at least 44px", async ({ page }) => {
     await page.goto("/calendario");
-    const menu = page.getByRole("button", { name: "Menu" });
-    const items = page.getByRole("navigation", { name: "Principale" }).getByRole("link");
-    await expect(menu).toHaveAttribute("aria-expanded", "false");
-    await expect(items.first()).toBeHidden();
+    const nav = page.getByRole("navigation", { name: "Principale" });
+    const items = nav.getByRole("link");
 
-    await menu.focus();
-    await page.keyboard.press("Enter");
-    await expect(menu).toHaveAttribute("aria-expanded", "true");
-    await expect(items).toHaveText(["La mia lista", "Calendario", "Statistiche"]);
-    await expect(items.nth(1)).toHaveAttribute("aria-current", "page");
+    await expect(items).toHaveText(["Home", "La mia lista", "Calendario", "Statistiche"]);
+    await expect(items.nth(2)).toHaveAttribute("aria-current", "page");
+    const box = (await nav.boundingBox())!;
+    expect(box.y + box.height).toBe(780);
+    for (const item of await items.all()) expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
-    await page.keyboard.press("Tab");
-    await expect(items.first()).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(menu).toHaveAttribute("aria-expanded", "false");
-    await expect(menu).toBeFocused();
-  });
-
-  test("leaving the menu with the focus closes it; picking an item goes there and closes it", async ({ page }) => {
-    await page.goto("/");
-    const menu = page.getByRole("button", { name: "Menu" });
-    const items = page.getByRole("navigation", { name: "Principale" }).getByRole("link");
-
-    await menu.click();
-    await items.last().focus();
-    await page.keyboard.press("Tab");
-    await expect(menu).toHaveAttribute("aria-expanded", "false");
-
-    await menu.click();
     await items.getByText("Statistiche").click();
     await expect(page).toHaveURL(/\/statistiche$/);
-    await expect(menu).toHaveAttribute("aria-expanded", "false");
-    await expect(items.first()).toBeHidden();
+    await expect(items.nth(3)).toHaveAttribute("aria-current", "page");
+  });
+
+  test("the page keeps room for the bar: the footer ends above it", async ({ page }) => {
+    await page.goto("/accesso");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const footer = (await page.getByRole("contentinfo").boundingBox())!;
+    const nav = (await page.getByRole("navigation", { name: "Principale" }).boundingBox())!;
+    expect(footer.y + footer.height).toBeLessThanOrEqual(nav.y + 1);
   });
 });
 
@@ -142,8 +129,6 @@ test("at 320px no page scrolls sideways, logged out", async ({ page }) => {
     await page.waitForTimeout(path.startsWith("/anime/") ? 800 : 0);
     expect({ path, overflow: await fitsWidth(page) }).toEqual({ path, overflow: 0 });
   }
-  // Only the icon under 360px, still named Menu.
-  await expect(page.getByRole("button", { name: "Menu" })).toHaveCSS("width", "44px");
 });
 
 test("at 320px no page scrolls sideways, logged in", async ({ page, request }) => {
