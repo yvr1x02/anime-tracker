@@ -25,15 +25,23 @@ export const metadata: Metadata = {
   },
   description:
     "Client non ufficiale di AniList per seguire i propri anime: stagione in corso, ricerca, calendario delle uscite e la tua lista AniList.",
+  applicationName: "Anime Tracker",
+  appleWebApp: { capable: true, title: "Anime Tracker", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   colorScheme: "dark",
+  themeColor: "#0E0A1F",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="it" className={spaceGrotesk.variable}>
+      <head>
+        {/* Covers come from AniList's image host: open the connection before the first <img> asks for it (LCP). */}
+        <link rel="preconnect" href="https://s4.anilist.co" crossOrigin="" />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#contenuto"

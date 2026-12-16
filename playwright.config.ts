@@ -9,7 +9,11 @@ const fakeAniListURL = "http://localhost:3999";
 export default defineConfig({
   testDir: "./e2e",
   forbidOnly: !!process.env.CI,
-  use: { baseURL },
+  use: {
+    baseURL,
+    // Where Playwright's own Chromium can't be downloaded, an installed Chrome: PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome.
+    launchOptions: process.env.PLAYWRIGHT_CHROME_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROME_PATH } : {},
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // Always test the build made for this run; fail if something already holds a port.
   // The fetch cache survives builds (ADR-0003): it's emptied so the fake AniList's data is always read anew.
