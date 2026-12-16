@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità di `e2e/accessibility.spec.ts` (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge.
 
-**Milestone attiva:** M10
+**Milestone attiva:** M11
 
 ## M0 — Fondamenta (completata il 2026-11-19)
 
@@ -98,7 +98,7 @@ Facoltativi, da valutare dopo la chiusura: misura a CPU 4× degli altri effetti,
 
 ## M9 — Produzione (piano del 2026-12-16)
 
-Richiesta del 2026-12-16: portare l'app "a un livello successivo", prendendo spunto dalle funzionalità di Ju saw it?, migliorando la grafica e rendendola pronta per la produzione. Piano proposto: M9 produzione, M10 grafica (anteprima da approvare prima del codice), M11 funzionalità da Ju saw it?, M12 lingue (solo italiano e inglese, decisione del 2026-12-16) e Wrapped.
+Richiesta del 2026-12-16: portare l'app "a un livello successivo", con nuove funzionalità, migliorando la grafica e rendendola pronta per la produzione. Piano proposto: M9 produzione, M10 grafica (anteprima da approvare prima del codice), M11 nuove funzionalità, M12 lingue (solo italiano e inglese, decisione del 2026-12-16) e Wrapped.
 
 - **Header di sicurezza** (ADR-0005): CSP, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, senza `X-Powered-By`; controllati da `e2e/production.spec.ts`, che verifica anche che la CSP non blocchi nulla.
 - **App installabile:** manifest, icone (anche *maskable*), `apple-touch-icon`, `theme-color`.
@@ -115,6 +115,12 @@ Richiesta del 2026-12-16: portare l'app "a un livello successivo", prendendo spu
 - Anime in evidenza con il testo in alto: il prossimo episodio, che arriva nel browser, non sposta più il blocco (CLS).
 - Screenshot del README rifatti.
 - **Dopo:** gli effetti rimasti fuori dalla v1 (indicatore che scorre, riposizionamento delle card) e gli scheletri di caricamento delle pagine, da valutare con l'utente.
+
+## M11 — Nuove funzionalità (dal 2026-12-16)
+
+Ordine del piano: Dove vederlo e trailer, pagine di studi e doppiatori, filtri nella Ricerca, "Stessa premessa" dai tag e anime a caso in Stasera, tocco prolungato per aggiungere, riprendi da dove eri.
+
+- **Dove vederlo e trailer nel Dettaglio** (SPEC, "Dettaglio"): `externalLinks` e `trailer` aggiunti alla query del Dettaglio, nessuna richiesta in più; logica in `src/lib/watch.ts` con test. La CSP ammette i frame solo da `youtube-nocookie.com` e `dailymotion.com` (ADR-0005).
 
 ## Dopo la v1
 

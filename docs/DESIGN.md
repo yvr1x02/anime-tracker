@@ -19,7 +19,7 @@ Direzione scelta dall'utente il 2026-12-16 tra tre proposte e un mix, sulla [tel
 - **Pulsanti.** Bordo 2px; il primario è rosa con ombra piena `ink` e alone; il filtro scelto è `ink` con ombra rosa; premere sposta il pulsante sulla propria ombra (2px) invece di rimpicciolirlo.
 - **Header.** Bordo inferiore 3px `ink`, fondo semitrasparente sfocato; il logo è un quadrato rosa con ア (decorativo) e il nome in Anton. La voce attiva ha una barra rosa di 3px con bagliore.
 - **Striscia "in onda ora".** Una fascia con bordo `ink` e l'etichetta su un blocco `cyan` (testo `on-accent`): 44px di voci più il bordo, 50px in tutto, anche nel segnaposto del server.
-- **Barra in basso** (sotto i 640px, sostituisce il menu a scomparsa di M7, come in Ju saw it?): fissa in fondo, 64px più l'area sicura, bordo superiore 3px `ink`, quattro voci (Home, La mia lista, Calendario, Statistiche) con icona e nome; la voce attiva è rosa con una barra in alto. La pagina lascia lo spazio in basso. In alto restano nome, lente e "Accedi"/"Esci".
+- **Barra in basso** (sotto i 640px, sostituisce il menu a scomparsa di M7): fissa in fondo, 64px più l'area sicura, bordo superiore 3px `ink`, quattro voci (Home, La mia lista, Calendario, Statistiche) con icona e nome; la voce attiva è rosa con una barra in alto. La pagina lascia lo spazio in basso. In alto restano nome, lente e "Accedi"/"Esci".
 - **Calendario.** Giorni con bordo 2px e il bordo superiore di 4px (`cyan` per oggi); il giorno scelto è `ink` con ombra rosa. Le righe degli episodi sono vignette `.panel-soft`.
 
 ## Principi

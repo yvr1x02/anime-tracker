@@ -7,7 +7,9 @@ import { DetailCover, DetailTitle } from "@/components/cover-transition";
 import { DataFreshness } from "@/components/data-freshness";
 import { KanjiBackdrop } from "@/components/kanji-backdrop";
 import { DetailListAction } from "@/components/list-actions";
+import { TrailerPlayer } from "@/components/trailer-player";
 import { NextEpisode, UpcomingEpisodes } from "@/components/upcoming-episodes";
+import { WhereToWatch } from "@/components/where-to-watch";
 import { AniListError } from "@/lib/anilist/client";
 import { AnimeDetailQuery } from "@/lib/anilist/queries";
 import { requestAniListCached } from "@/lib/anilist/server";
@@ -24,6 +26,7 @@ import {
 import { coverTintProps } from "@/lib/cover-tint";
 import { descriptionToParagraphs } from "@/lib/description";
 import { pageContainer } from "@/lib/page-container";
+import { streamingLinks, trailerVideo } from "@/lib/watch";
 
 // ADR-0003: detail data is cached for one hour.
 const REVALIDATE_SECONDS = 3600;
@@ -78,6 +81,8 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
     ["Stato", anime.status && statusLabel[anime.status]],
   ].filter((row): row is [string, string | number] => Boolean(row[1]));
   const tint = coverTintProps(anime.coverImage?.color);
+  const watchLinks = streamingLinks(anime.externalLinks);
+  const trailer = trailerVideo(anime.trailer);
 
   return (
     <article className={tint.className} style={tint.style}>
@@ -135,6 +140,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
 
       <div className={`${pageContainer} grid gap-16 pt-16 pb-24 lg:grid-cols-[1fr_20rem]`}>
         <div className="flex max-w-[65ch] flex-col gap-14">
+          {trailer && <TrailerPlayer video={trailer} title={title} />}
           <section aria-labelledby="trama">
             <div className="flex flex-wrap items-baseline gap-x-3">
               <h2 id="trama" className="text-h2">
@@ -175,6 +181,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
         </div>
 
         <aside aria-label="Scheda" className="flex flex-col gap-4 self-start lg:sticky lg:top-[88px]">
+          <WhereToWatch links={watchLinks} />
           <section aria-labelledby="informazioni" className="panel-soft rounded-panel bg-surface px-6 py-5">
             <h2 id="informazioni" className="text-h3">
               Informazioni

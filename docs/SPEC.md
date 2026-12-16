@@ -61,6 +61,8 @@ La scheda di un anime: copertina, titolo, trama, generi, studio, numero e durata
 
 - **Trama:** quella di AniList, che è in inglese. Il testo ha `lang="en"` e accanto al titolo della sezione compare "(in inglese, da AniList)". Gli spoiler segnati da AniList non si mostrano.
 - **Prossimi episodi:** elenco dei prossimi episodi non ancora andati in onda (fino a 4), presi dal palinsesto di AniList, con numero, giorno e ora nel fuso del browser. Se non ci sono episodi in programma, la scheda lo dice.
+- **Dove vederlo** (M11): nella colonna laterale, le piattaforme di streaming legali che AniList elenca (`externalLinks` di tipo `STREAMING`, non disattivati, solo indirizzi https), prima quelle in italiano, poi quelle senza lingua, poi le altre; ogni voce apre il sito in una nuova scheda. AniList non dice in quali paesi un sito ha l'anime: lo dice una nota. Senza piattaforme: "AniList non indica piattaforme di streaming per questo anime."
+- **Trailer** (M11): se AniList ha un trailer su YouTube o Dailymotion, il pulsante "Guarda il trailer" apre il video nella pagina, sopra la trama. Il player si carica solo dopo il clic (YouTube da `youtube-nocookie.com`): prima nessuna richiesta parte verso il sito del video. "Chiudi il trailer" lo toglie e riporta il focus sul pulsante; "Apri su YouTube" porta alla pagina del video.
 
 ### 4. La mia lista
 

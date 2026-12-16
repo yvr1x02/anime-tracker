@@ -5,7 +5,7 @@
 
 ## Contesto
 
-Dopo la v1 (M0–M8) l'app deve essere pronta per la produzione (richiesta del 2026-12-16): oggi non ha una politica di sicurezza dei contenuti, non si installa sul telefono e nessun controllo automatico gira sulle pull request. Il progetto gemello [Ju saw it?](https://github.com/yvr1x02/Ju-See-It) si installa già come app.
+Dopo la v1 (M0–M8) l'app deve essere pronta per la produzione (richiesta del 2026-12-16): oggi non ha una politica di sicurezza dei contenuti, non si installa sul telefono e nessun controllo automatico gira sulle pull request.
 
 ## Decisione
 
@@ -13,7 +13,7 @@ Dopo la v1 (M0–M8) l'app deve essere pronta per la produzione (richiesta del 2
 
 | Header | Valore | Perché |
 |---|---|---|
-| `Content-Security-Policy` | `default-src 'self'`; dati solo da `graphql.anilist.co`; immagini solo da `s4.anilist.co` e `data:`; niente frame, plugin, `<base>` esterni; form solo verso l'app e `anilist.co` | Riduce i danni di un'eventuale iniezione: un attacco non può mandare dati altrove né mettere la pagina in un frame |
+| `Content-Security-Policy` | `default-src 'self'`; dati solo da `graphql.anilist.co`; immagini solo da `s4.anilist.co` e `data:`; frame solo per i trailer (YouTube senza cookie, Dailymotion), niente plugin né `<base>` esterni; form solo verso l'app e `anilist.co` | Riduce i danni di un'eventuale iniezione: un attacco non può mandare dati altrove né mettere la pagina in un frame |
 | `Strict-Transport-Security` | 2 anni, sottodomini, `preload` | Solo HTTPS dopo la prima visita |
 | `X-Content-Type-Options` | `nosniff` | |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Gli indirizzi completi (filtri, ricerche) non escono dall'app |
@@ -21,6 +21,8 @@ Dopo la v1 (M0–M8) l'app deve essere pronta per la produzione (richiesta del 2
 | `Cross-Origin-Opener-Policy` | `same-origin` | |
 
 `X-Powered-By` è tolto.
+
+**Frame per i trailer** (M11, 2026-12-16): `frame-src` ammette solo `https://www.youtube-nocookie.com` e `https://www.dailymotion.com`, per il trailer del Dettaglio, che si carica solo dopo il clic. Prima era `'none'`.
 
 **Script con `'unsafe-inline'`.** Next.js inserisce script in linea per avviare la pagina. L'alternativa è un nonce per ogni risposta, che però rende dinamica ogni pagina: le pagine non sarebbero più servite dalla cache condivisa di ADR-0003 e ogni visita costerebbe richieste ad AniList. Il rischio resta basso: React esegue l'escape di tutto il testo, e la sola parte di HTML che arriva da AniList (la trama) passa da `descriptionToParagraphs`, che produce testo e non HTML. Da rivedere se Next.js offrirà hash degli script per le pagine statiche.
 
