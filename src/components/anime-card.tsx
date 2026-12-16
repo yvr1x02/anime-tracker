@@ -3,6 +3,7 @@
 import { type PointerEvent, type ReactNode, useEffect, useRef } from "react";
 import { CoverImage } from "@/components/cover-image";
 import { CardCover, CardLink } from "@/components/cover-transition";
+import { useLongPress } from "@/components/long-press";
 import type { MediaFormat, MediaSeason, MediaStatus } from "@/gql/graphql";
 import { type AiringEpisode, formatCardAiring, toISO, upcomingEpisodes } from "@/lib/airing";
 import { animeTitle, episodesLabel, formatSeasonLine } from "@/lib/anime-labels";
@@ -56,6 +57,7 @@ export function AnimeCard({
   // Without a cover the card has no tint either.
   const tint = coverTintProps(cover?.medium || cover?.large || cover?.extraLarge ? cover.color : null);
   const frame = useRef(0);
+  const longPress = useLongPress();
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
@@ -81,30 +83,36 @@ export function AnimeCard({
   }
 
   return (
-    <article
-      className={`anime-card rounded-panel ${tint.className ?? ""}`}
-      style={tint.style}
-      onPointerMove={tilt}
-      onPointerLeave={flatten}
-    >
-      <div className="relative">
-        <CardCover id={anime.id} scope={transitionScope}>
-          <CoverImage cover={cover} title={title} sizes={COVER_SIZES} className="rounded-t-panel" />
-        </CardCover>
-        <AiringBadge next={anime.nextAiringEpisode} />
-        {action && <div className="absolute top-2 right-2 z-10">{action}</div>}
-      </div>
-      <div className="flex flex-col gap-1 p-3">
-        {label && <p className="text-label uppercase text-ink-muted">{label}</p>}
-        <h3 className="line-clamp-2 text-h3">
-          <CardLink id={anime.id} scope={transitionScope} className="anime-card-link">
-            {title}
-          </CardLink>
-        </h3>
-        {anime.episodes ? <p className="text-small text-ink-muted tabular-nums">{episodesLabel(anime.episodes)}</p> : null}
-        {children}
-      </div>
-    </article>
+    <longPress.Provider value={longPress.registry}>
+      <article
+        className={`anime-card rounded-panel ${tint.className ?? ""}`}
+        style={tint.style}
+        {...longPress.handlers}
+        onPointerMove={(event) => {
+          longPress.handlers.onPointerMove(event);
+          tilt(event);
+        }}
+        onPointerLeave={flatten}
+      >
+        <div className="relative">
+          <CardCover id={anime.id} scope={transitionScope}>
+            <CoverImage cover={cover} title={title} sizes={COVER_SIZES} className="rounded-t-panel" />
+          </CardCover>
+          <AiringBadge next={anime.nextAiringEpisode} />
+          {action && <div className="absolute top-2 right-2 z-10">{action}</div>}
+        </div>
+        <div className="flex flex-col gap-1 p-3">
+          {label && <p className="text-label uppercase text-ink-muted">{label}</p>}
+          <h3 className="line-clamp-2 text-h3">
+            <CardLink id={anime.id} scope={transitionScope} className="anime-card-link">
+              {title}
+            </CardLink>
+          </h3>
+          {anime.episodes ? <p className="text-small text-ink-muted tabular-nums">{episodesLabel(anime.episodes)}</p> : null}
+          {children}
+        </div>
+      </article>
+    </longPress.Provider>
   );
 }
 
