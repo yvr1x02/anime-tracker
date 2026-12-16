@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import Link from "next/link";
 import { BackLink } from "@/components/back-link";
+import { CastList } from "@/components/cast-list";
 import { CoverImage } from "@/components/cover-image";
 import { DetailCover, DetailTitle } from "@/components/cover-transition";
 import { DataFreshness } from "@/components/data-freshness";
@@ -26,6 +28,7 @@ import {
 import { coverTintProps } from "@/lib/cover-tint";
 import { descriptionToParagraphs } from "@/lib/description";
 import { pageContainer } from "@/lib/page-container";
+import { castRows } from "@/lib/people";
 import { streamingLinks, trailerVideo } from "@/lib/watch";
 
 // ADR-0003: detail data is cached for one hour.
@@ -83,6 +86,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
   const tint = coverTintProps(anime.coverImage?.color);
   const watchLinks = streamingLinks(anime.externalLinks);
   const trailer = trailerVideo(anime.trailer);
+  const cast = castRows(anime.characters?.edges);
 
   return (
     <article className={tint.className} style={tint.style}>
@@ -177,6 +181,8 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
             </section>
           )}
 
+          <CastList rows={cast} />
+
           <UpcomingEpisodes schedule={anime.airingSchedule?.nodes} />
         </div>
 
@@ -209,7 +215,11 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
               </h2>
               <ul className="mt-3 text-small">
                 {studios.map((studio) => (
-                  <li key={studio.id}>{studio.name}</li>
+                  <li key={studio.id}>
+                    <Link href={`/studio/${studio.id}`} className="cast-link inline-flex min-h-11 items-center">
+                      {studio.name}
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </section>

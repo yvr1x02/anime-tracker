@@ -159,3 +159,52 @@ test.describe("Dove vederlo and the trailer (M11)", () => {
     await expect(page.getByRole("button", { name: "Guarda il trailer" })).toBeFocused();
   });
 });
+
+test.describe("Studio e doppiatori (M11)", () => {
+  test("the Detail lists the characters with their voice actor, who links to their page", async ({ page }) => {
+    await page.goto("/anime/1");
+    const cast = page.getByRole("region", { name: "Personaggi e doppiatori" });
+    const rows = cast.getByRole("listitem");
+
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText("Aoi Hoshino");
+    await expect(rows.nth(0)).toContainText("Protagonista");
+    await expect(rows.nth(1)).toContainText("Capitano Ren");
+    await expect(rows.nth(1).getByRole("link")).toHaveCount(0);
+
+    await cast.getByRole("link", { name: "Doppiato da Rina Voce" }).click();
+    await expect(page).toHaveURL(/\/persona\/601$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rina Voce");
+  });
+
+  test("a voice actor's page shows each anime once, with the characters, never manga or adult ones", async ({ page }) => {
+    await page.goto("/persona/601");
+    await expect(page).toHaveTitle(/Rina Voce/);
+    const roles = page.getByRole("region", { name: "Ruoli, dai più recenti" }).getByRole("listitem");
+
+    await expect(roles).toHaveCount(1);
+    await expect(roles.first()).toContainText("Hoshi no Kioku");
+    await expect(roles.first()).toContainText("Voce di Aoi Hoshino, Aoi bambina");
+    await expect(page.getByText("Segreta")).toHaveCount(0);
+    await expect(page.getByText("Nel manga")).toHaveCount(0);
+  });
+
+  test("the studio in the Detail links to its anime, newest first, never manga or adult ones", async ({ page }) => {
+    await page.goto("/anime/1");
+    await page.getByRole("link", { name: "Studio di Prova" }).click();
+    await expect(page).toHaveURL(/\/studio\/10$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Studio di Prova");
+
+    const anime = page.getByRole("region", { name: "Anime, dai più recenti" }).getByRole("heading", { level: 3 });
+    await expect(anime).toHaveText(["Serie in corso", "Hoshi no Kioku"]);
+    await expect(page.getByText("Solo per adulti")).toHaveCount(0);
+    await expect(page.getByText("Manga di Prova")).toHaveCount(0);
+  });
+
+  for (const path of ["/studio/999", "/persona/999", "/studio/abc", "/persona/0"]) {
+    test(`${path} is the 404 page`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+    });
+  }
+});
