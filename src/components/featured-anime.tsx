@@ -8,7 +8,8 @@ import { coverTintProps } from "@/lib/cover-tint";
 
 /**
  * "N. 1 della stagione" in the Home's header (docs/DESIGN.md, "Home"): a large card, wholly clickable,
- * with the strong glow of the cover's colour around it.
+ * with the strong glow of the cover's colour around it. Text from the top: the next episode, which only the
+ * browser knows, grows the block downwards and moves nothing (CLS).
  */
 export function FeaturedAnime({ anime }: { anime: AnimeCardData }) {
   const title = animeTitle(anime.title);
@@ -21,16 +22,16 @@ export function FeaturedAnime({ anime }: { anime: AnimeCardData }) {
   return (
     <article
       aria-labelledby={`in-evidenza-${anime.id}`}
-      className={`anime-card featured-anime grid grid-cols-[auto_1fr] items-end gap-5 p-4 ${tint.className ?? ""}`}
+      className={`anime-card featured-anime grid grid-cols-[auto_1fr] items-start gap-5 p-5 ${tint.className ?? ""}`}
       style={tint.style}
     >
       <div className="w-[clamp(8rem,10vw,10rem)]">
         <CardCover id={anime.id}>
-          <CoverImage cover={cover} title={title} sizes="clamp(8rem, 10vw, 10rem)" eager className="rounded-[0.5rem]" />
+          <CoverImage cover={cover} title={title} sizes="clamp(8rem, 10vw, 10rem)" eager className="border-3 border-ink" />
         </CardCover>
       </div>
       <div className="min-w-0">
-        <p className="text-label uppercase text-cyan">N. 1 della stagione</p>
+        <p className="inline-block bg-pink px-2 py-1 text-label font-bold uppercase text-on-accent">N. 1 della stagione</p>
         <h2 id={`in-evidenza-${anime.id}`} className="mt-2 text-h2 text-balance">
           <CardLink id={anime.id} className="anime-card-link">
             {title}

@@ -35,20 +35,18 @@ export default async function Home() {
     <div className={`home ${pageContainer} pt-5 pb-12`}>
       <AiringStrip episodes={soon} />
       {/* docs/DESIGN.md, "Home": two columns from 1024px, stacked below. */}
-      <header className="grid items-end gap-8 pb-3 lg:grid-cols-[1fr_auto]">
-        <div>
-          <p className="text-label uppercase text-cyan">Stagione in corso</p>
-          <h1 className="mt-2 text-display-xl">
+      <header className="grid items-stretch gap-x-6 gap-y-8 pb-3 lg:grid-cols-[7fr_5fr]">
+        {/* The season's panel (docs/DESIGN.md, "Home"): halftone disc in the corner, the year in neon pink. */}
+        <div className="panel overflow-hidden px-6 py-6 sm:px-8">
+          <div aria-hidden="true" className="halftone-disc -top-16 -right-16 size-96" />
+          <p className="relative text-label uppercase text-cyan">Stagione in corso</p>
+          <h1 className="neon-glow relative mt-2 text-display-xl">
             {seasonLabel[season]}
             <br />
-            {year}
+            <span className="neon-pink">{year}</span>
           </h1>
         </div>
-        {featured && (
-          <div className="lg:max-w-xl">
-            <FeaturedAnime anime={featured} />
-          </div>
-        )}
+        {featured && <FeaturedAnime anime={featured} />}
       </header>
 
       <TonightPicker />

@@ -50,8 +50,8 @@ export function AiringStrip({ episodes }: { episodes: SoonEpisode[] }) {
 
   return (
     <section aria-labelledby="in-onda" className="airing-strip" data-paused={paused || undefined}>
-      <h2 id="in-onda" className="flex shrink-0 items-center gap-2 text-label uppercase text-cyan">
-        <span aria-hidden="true" className="size-2 rounded-full bg-cyan" />
+      <h2 id="in-onda" className="airing-strip-label">
+        <span aria-hidden="true" className="size-2 rounded-full bg-on-accent" />
         In onda ora
       </h2>
       <div className="airing-strip-viewport">

@@ -89,9 +89,8 @@ test.describe("on a 360px phone", () => {
     });
   }
 
-  test("no WCAG A/AA violations with the header menu open", async ({ page }) => {
+  test("no WCAG A/AA violations with the bar at the bottom", async ({ page }) => {
     await page.goto("/calendario");
-    await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.getByRole("navigation", { name: "Principale" }).getByRole("link").first()).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).withTags(wcagAA).analyze();
     expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);

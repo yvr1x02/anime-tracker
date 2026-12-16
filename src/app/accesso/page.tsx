@@ -39,7 +39,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/accesso">)
     <div className={`${pageContainer} max-w-2xl py-12`}>
       <h1 className="text-h1">Accedi con AniList</h1>
       {outcome && (
-        <p role="status" className="mt-6 rounded-panel bg-surface px-5 py-4">
+        <p role="status" className="panel-soft mt-6 rounded-panel bg-surface px-5 py-4">
           {outcome}
         </p>
       )}

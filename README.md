@@ -11,7 +11,7 @@ Client non ufficiale e complementare di [AniList](https://anilist.co) per seguir
 | ![Il Dettaglio di un anime, con la copertina, i kanji del titolo originale sullo sfondo e la voce della propria lista](docs/screenshots/dettaglio.jpg) | ![La mia lista, con i filtri per stato e i pulsanti +1 e Modifica su ogni card](docs/screenshots/la-mia-lista.jpg) |
 | ![Il Calendario un giorno alla volta, con la striscia dei sette giorni e il segno Adesso tra gli episodi già usciti e quelli in arrivo](docs/screenshots/calendario.jpg) | ![Le Statistiche: episodi visti, ore, voto medio, anime per stato, distribuzione dei voti e generi più visti](docs/screenshots/statistiche.jpg) |
 
-<img src="docs/screenshots/home-telefono.jpg" alt="La Home su un telefono da 390 pixel, con il pulsante Menu nell'header" width="260">
+<img src="docs/screenshots/home-telefono.jpg" alt="La Home su un telefono da 390 pixel, con la barra di navigazione in basso" width="260">
 
 Gli screenshot usano i dati inventati del finto AniList dei test (`npm run screenshots`): titoli, trame e studi sono inventati, le copertine sono disegni generati. Le copertine vere si caricano solo dagli indirizzi di AniList e non entrano nel repository.
 

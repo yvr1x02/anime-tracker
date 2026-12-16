@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità di `e2e/accessibility.spec.ts` (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge.
 
-**Milestone attiva:** M9
+**Milestone attiva:** M10
 
 ## M0 — Fondamenta (completata il 2026-11-19)
 
@@ -106,6 +106,15 @@ Richiesta del 2026-12-16: portare l'app "a un livello successivo", prendendo spu
 - **LCP della Home da telefono** (5,6 s in M8): `preconnect` all'host delle copertine e `fetchpriority="high"` sulla copertina in evidenza. Da misurare di nuovo sulla produzione dopo il merge (da qui `vercel.app` non è raggiungibile).
 - `PLAYWRIGHT_CHROME_PATH` per usare un Chrome installato dove Playwright non scarica il suo.
 - **Aperti (utente):** `ANILIST_DEMO_USERNAME` su Vercel (da M8, la lista demo in produzione risponde 404); prova del login in produzione; scelta della licenza.
+
+## M10 — Grafica "Neon manga" (2026-12-16)
+
+- **Direzione visiva:** tre proposte sulla [tela](https://claude.ai/artifact/JHeYB1pEYg8TjSMVuTvP5c) (A Neon 2.0, B Inchiostro, C Sumi e vermiglio); l'utente ha chiesto un mix di A e B e l'ha approvato ("Neon manga", DESIGN.md).
+- Vignette con bordo e ombra piena, retino, titoli in Anton, pulsanti che si premono sulla propria ombra, header e striscia "In onda ora" ridisegnati.
+- **Barra di navigazione in basso** sotto i 640px al posto del menu a scomparsa; test di `layout.spec.ts`, `login.spec.ts` e `accessibility.spec.ts` aggiornati.
+- Anime in evidenza con il testo in alto: il prossimo episodio, che arriva nel browser, non sposta più il blocco (CLS).
+- Screenshot del README rifatti.
+- **Dopo:** gli effetti rimasti fuori dalla v1 (indicatore che scorre, riposizionamento delle card) e gli scheletri di caricamento delle pagine, da valutare con l'utente.
 
 ## Dopo la v1
 

@@ -5,7 +5,7 @@ const loginLink = (path: string) => `/accesso?da=${encodeURIComponent(path)}`;
 /** SPEC, "Accesso": the notice above a page showing the demo profile's list, which links to the login. */
 export function DemoNotice({ userName, path }: { userName: string; path: string }) {
   return (
-    <p className="mt-6 max-w-2xl rounded-panel bg-surface px-5 py-4">
+    <p className="panel-soft mt-6 max-w-2xl rounded-panel bg-surface px-5 py-4">
       Modalità demo: lista pubblica di {userName} su AniList, in sola lettura.{" "}
       <Link href={loginLink(path)} className="text-cyan underline underline-offset-2">
         Accedi con AniList
