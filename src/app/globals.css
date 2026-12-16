@@ -259,6 +259,15 @@
     background-image: linear-gradient(var(--tint-chip), var(--tint-chip));
   }
 
+  /* M11, "Tocco prolungato": a finger held on a card opens its quick actions, not the system's link menu or a
+     text selection. Only on touch screens: with a mouse, text in cards stays selectable. */
+  @media (pointer: coarse) {
+    .anime-card {
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+  }
+
   /*
    * Anime card (docs/DESIGN.md, "Card dell'anime"). One transform built from variables: hover and focus
    * set --y, pressing sets --s, the pointer sets --rx/--ry (anime-card.tsx). Reduced motion keeps only the glow.

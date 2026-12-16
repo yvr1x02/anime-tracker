@@ -124,6 +124,7 @@ Ordine del piano: Dove vederlo e trailer, pagine di studi e doppiatori, filtri n
 - **Pagine di studi e doppiatori** (SPEC, "Studio e doppiatori"): personaggi e doppiatori aggiunti alla query del Dettaglio; due query nuove (`StudioAnime`, `StaffAnime`), una per pagina, in cache un giorno (ADR-0003). Logica in `src/lib/people.ts` con test.
 - **Filtri nella Ricerca** (SPEC, "Ricerca"): la query della ricerca accetta genere, formato, stato, anno e ordine, inviati solo se scelti; logica in `src/lib/search-filters.ts` con test. Nessuna richiesta in più: una per scelta, mai a ogni tasto (ADR-0003).
 - **"Stessa premessa" e "Pesca a caso"** (SPEC, "Dettaglio" e "Cosa guardo stasera?"): i tag aggiunti alla query del Dettaglio, una query nuova (`SamePremise`) in cache come il Dettaglio; logica in `src/lib/premise.ts` con test. "Pesca a caso" usa le candidate già calcolate, senza richieste.
+- **Tocco prolungato per aggiungere** (SPEC, "Requisiti trasversali"): `src/components/long-press.tsx` (solo eventi touch, 500 ms, annullato oltre 10 px) e le azioni rapide nel pulsante "+" (`list-actions.tsx`), in un `<dialog>` nativo. Nessuna richiesta in più: salva come il "+".
 
 ## Dopo la v1
 

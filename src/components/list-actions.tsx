@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type MouseEvent, useRef } from "react";
+import { type MouseEvent, type ReactNode, type RefObject, useCallback, useRef } from "react";
 import { EditEntryButton } from "@/components/entry-editor";
 import { useListEditing } from "@/components/list-editing";
+import { useRegisterQuickActions } from "@/components/long-press";
+import type { MediaListStatus } from "@/gql/graphql";
 import { animeTitle, listStatusLabel } from "@/lib/anime-labels";
 import { useViewer } from "@/lib/auth/use-viewer";
 import { type CardMedia, entrySummary } from "@/lib/list";
@@ -39,21 +41,77 @@ export function ListToggle({ media }: { media: Media }) {
   const { save, remove } = useListEditing();
   const login = useLoginLink();
   const confirm = useRef<HTMLDialogElement>(null);
+  const quick = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const loginLink = useRef<HTMLAnchorElement>(null);
   const title = animeTitle(media.title);
+  const openQuick = useCallback(() => quick.current?.showModal(), []);
+  // M11: a long press on the card opens these quick actions (long-press.tsx).
+  useRegisterQuickActions(status.state === "unknown" ? null : openQuick);
 
   if (status.state === "unknown") return null;
   if (status.state === "logged-out") {
     return (
-      <Link {...login} aria-label={`Accedi con AniList per aggiungere «${title}» alla tua lista`} className="list-toggle">
-        <span aria-hidden="true">+</span>
-      </Link>
+      <>
+        <Link
+          {...login}
+          ref={loginLink}
+          aria-label={`Accedi con AniList per aggiungere «${title}» alla tua lista`}
+          className="list-toggle"
+        >
+          <span aria-hidden="true">+</span>
+        </Link>
+        <QuickActions dialog={quick} media={media} title={title} onClose={() => loginLink.current?.focus()}>
+          <p className="mt-2 text-small text-ink-muted">Per aggiungerlo alla tua lista serve l&apos;accesso con AniList.</p>
+          <p className="mt-4">
+            <Link {...login} className="button button-primary inline-flex items-center">
+              Accedi con AniList
+            </Link>
+          </p>
+        </QuickActions>
+      </>
     );
   }
 
   const entry = status.entry;
+  const choose = (next: MediaListStatus) => {
+    quick.current?.close();
+    if (entry?.status !== next) void save({ media, entry }, { status: next });
+  };
   return (
     <>
+      <QuickActions dialog={quick} media={media} title={title} onClose={() => button.current?.focus()}>
+        <p className="mt-2 text-small text-ink-muted tabular-nums">
+          {entry ? `${entry.status ? `${listStatusLabel[entry.status]} · ` : ""}${entrySummary(entry)}` : "Non è nella tua lista."}
+        </p>
+        <div role="group" aria-label="Stato nella lista" className="mt-4 grid grid-cols-2 gap-2">
+          {(Object.keys(listStatusLabel) as MediaListStatus[]).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={entry?.status === option}
+              onClick={() => choose(option)}
+              className="button"
+            >
+              {listStatusLabel[option]}
+            </button>
+          ))}
+        </div>
+        {entry && (
+          <p className="mt-2">
+            <button
+              type="button"
+              onClick={() => {
+                quick.current?.close();
+                confirm.current?.showModal();
+              }}
+              className="button w-full border-danger text-danger"
+            >
+              Elimina dalla lista
+            </button>
+          </p>
+        )}
+      </QuickActions>
       <button
         ref={button}
         type="button"
@@ -94,6 +152,41 @@ export function ListToggle({ media }: { media: Media }) {
         </dialog>
       )}
     </>
+  );
+}
+
+/**
+ * The quick actions of a card (SPEC, "Tocco prolungato"), in a native modal dialog: focus stays inside, Esc
+ * closes it, and focus goes back to the card's "+".
+ */
+function QuickActions({
+  dialog,
+  media,
+  title,
+  onClose,
+  children,
+}: {
+  dialog: RefObject<HTMLDialogElement | null>;
+  media: Media;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <dialog ref={dialog} aria-labelledby={`${media.id}-quick`} onClose={onClose} className="entry-editor">
+      <h2 id={`${media.id}-quick`} className="text-h3">
+        {title}
+      </h2>
+      {children}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href={`/anime/${media.id}`} className="button inline-flex items-center">
+          Apri la scheda
+        </Link>
+        <button type="button" onClick={() => dialog.current?.close()} className="button">
+          Chiudi
+        </button>
+      </div>
+    </dialog>
   );
 }
 
