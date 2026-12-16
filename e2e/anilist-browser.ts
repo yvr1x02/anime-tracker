@@ -36,15 +36,26 @@ export const searchResults = [
 
 type Reply = { status: number; headers?: Record<string, string>; media?: unknown[] };
 
+const variablesOf = new WeakMap<string[], Record<string, unknown>[]>();
+
+/** Each request's variables, for the filters (M11): pass the array mockAniList returned. */
+export function requestVariables(searches: string[]) {
+  return variablesOf.get(searches) ?? [];
+}
+
 /** Answers AniList requests with `replies` in order (the last one repeats) and records the search terms. */
 export async function mockAniList(page: Page, replies: Reply[]) {
   const searches: string[] = [];
+  const variables: Record<string, unknown>[] = [];
+  variablesOf.set(searches, variables);
   await page.route("https://graphql.anilist.co/**", async (route: Route) => {
     if (route.request().method() === "OPTIONS") {
       await route.fulfill({ status: 204, headers: cors });
       return;
     }
-    searches.push(route.request().postDataJSON().variables.search);
+    const sent = route.request().postDataJSON().variables;
+    searches.push(sent.search);
+    variables.push(sent);
     const reply = replies[Math.min(searches.length, replies.length) - 1];
     await route.fulfill({
       status: reply.status,

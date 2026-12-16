@@ -44,7 +44,9 @@ Dalle card si può aggiungere un anime alla lista.
 
 ### 2. Ricerca
 
-Ricerca degli anime per titolo, senza filtri aggiuntivi nella v1. Dalle card dei risultati si può aggiungere un anime alla lista.
+Ricerca degli anime per titolo. Dalle card dei risultati si può aggiungere un anime alla lista.
+
+- **Filtri** (M11): genere, formato, stato (in corso, concluso, non ancora uscito, in pausa, cancellato), anno e ordine (pertinenza, popolarità, punteggio, più recenti). Ogni scelta cerca subito; i filtri stanno nell'indirizzo (`genere`, `formato`, `stato`, `anno`, `ordine`), quindi una ricerca filtrata si condivide e resta tornando dal Dettaglio. Un valore non offerto dalla pagina si ignora. Senza titolo bastano i filtri, in ordine di popolarità ("Pertinenza" serve solo con un titolo). "Togli i filtri" li toglie tutti tranne l'ordine. Il genere per adulti non c'è. La riga dei risultati e il messaggio senza risultati nominano i filtri attivi. La ricerca rapida resta senza filtri.
 
 - **Titoli cercabili:** giapponese traslitterato (romaji) e inglese, cioè i titoli che AniList fornisce.
 - **Titoli italiani:** AniList non ha un campo per il titolo italiano. La ricerca lo trova quando coincide con il romaji o con l'inglese, o se compare tra i sinonimi. Verificato in M1 (2026-11-20) con tre ricerche reali: la ricerca considera i sinonimi, e "L'attacco dei giganti", "Ken il guerriero" e "Il mio vicino Totoro" trovano l'anime giusto come primo risultato. I sinonimi però li aggiungono gli utenti di AniList, quindi non tutti i titoli italiani ci sono.

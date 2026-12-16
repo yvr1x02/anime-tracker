@@ -79,9 +79,26 @@ export const AnimeDetailQuery = graphql(`
 
 // Sent from the browser (ADR-0003). The fields are those of AnimeCardData.
 export const SearchAnimeQuery = graphql(`
-  query SearchAnime($search: String!, $perPage: Int!) {
+  query SearchAnime(
+    $search: String
+    $perPage: Int!
+    $genre: String
+    $format: MediaFormat
+    $status: MediaStatus
+    $seasonYear: Int
+    $sort: [MediaSort]
+  ) {
     Page(page: 1, perPage: $perPage) {
-      media(search: $search, type: ANIME, isAdult: false, sort: SEARCH_MATCH) {
+      media(
+        search: $search
+        type: ANIME
+        isAdult: false
+        genre: $genre
+        format: $format
+        status: $status
+        seasonYear: $seasonYear
+        sort: $sort
+      ) {
         id
         status
         title {
