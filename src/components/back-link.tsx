@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type MouseEvent, useEffect, useRef } from "react";
+import { type MouseEvent, useEffect, useLayoutEffect, useRef } from "react";
 
 // True once the visitor has moved between pages of the app, so "back" stays inside it.
 let navigatedInApp = false;
@@ -22,9 +22,14 @@ export function NavigationTracker() {
   const pathname = usePathname();
   const firstPathname = useRef(pathname);
 
+  // Before the browser paints the new page, so a click on its Torna indietro, however quick, already knows the
+  // visitor came from inside the app (a passive effect could still be pending: a flaky failure on CI).
+  useLayoutEffect(() => {
+    if (pathname !== firstPathname.current) navigatedInApp = true;
+  }, [pathname]);
+
   // A passive effect runs after the new page's layout effects, which still see the page being left.
   useEffect(() => {
-    if (pathname !== firstPathname.current) navigatedInApp = true;
     shownPathname = pathname;
   }, [pathname]);
 
