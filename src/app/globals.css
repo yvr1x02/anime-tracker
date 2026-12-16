@@ -929,6 +929,27 @@
     box-shadow: 3px 3px 0 var(--color-pink);
   }
 
+  /* A streaming site in "Dove vederlo": a 44px row that lights up like a card. */
+  .watch-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border: 2px solid var(--color-border-strong);
+    background-color: var(--color-bg);
+    font-size: var(--text-small);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .watch-link:hover,
+  .watch-link:focus-visible {
+    border-color: var(--color-pink);
+    box-shadow: 3px 3px 0 var(--color-ink);
+  }
+
   .neon-pink {
     color: var(--color-pink);
     text-shadow: 0 0 28px rgb(255 92 138 / 0.55);

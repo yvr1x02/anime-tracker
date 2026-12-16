@@ -36,6 +36,20 @@ export const AnimeDetailQuery = graphql(`
           airingAt
         }
       }
+      externalLinks {
+        id
+        url
+        site
+        type
+        language
+        color
+        icon
+        isDisabled
+      }
+      trailer {
+        id
+        site
+      }
     }
   }
 `);

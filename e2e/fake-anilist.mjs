@@ -31,6 +31,15 @@ const anime = {
     season: "FALL",
     seasonYear: 2026,
     airingSchedule: { nodes: schedule },
+    // Dove vederlo (M11): Italian first, the info and the disabled links left out. Invented addresses.
+    externalLinks: [
+      { id: 101, url: "https://streaming.example/en/hoshi", site: "Crunchyroll", type: "STREAMING", language: "English", color: null, icon: null, isDisabled: false },
+      { id: 102, url: "https://www.example.com/hoshi", site: "Sito ufficiale", type: "INFO", language: "Japanese", color: null, icon: null, isDisabled: false },
+      { id: 103, url: "https://streaming.example/it/hoshi", site: "Crunchyroll", type: "STREAMING", language: "Italian", color: null, icon: null, isDisabled: false },
+      { id: 104, url: "https://video.example/hoshi", site: "Netflix", type: "STREAMING", language: null, color: null, icon: null, isDisabled: false },
+      { id: 105, url: "https://old.example/hoshi", site: "Chiuso", type: "STREAMING", language: null, color: null, icon: null, isDisabled: true },
+    ],
+    trailer: { id: "Tr41ler-di_Prova", site: "youtube" },
   },
   4: {
     id: 4,

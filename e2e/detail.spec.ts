@@ -110,3 +110,52 @@ for (const [width, height] of [
     for (const { scrollWidth, clientWidth } of samples) expect(scrollWidth).toBe(clientWidth);
   });
 }
+
+test.describe("Dove vederlo and the trailer (M11)", () => {
+  test("lists AniList's streaming sites, Italian first, each opening in a new tab", async ({ page }) => {
+    await page.goto("/anime/1");
+    const where = page.getByRole("region", { name: "Dove vederlo" });
+    const links = where.getByRole("link");
+
+    await expect(links).toHaveCount(3);
+    await expect(links.nth(0)).toHaveAccessibleName(/^Crunchyroll · in italiano \(si apre in una nuova scheda\)$/);
+    await expect(links.nth(0)).toHaveAttribute("href", "https://streaming.example/it/hoshi");
+    await expect(links.nth(1)).toHaveAccessibleName(/^Netflix/);
+    await expect(links.nth(2)).toHaveAccessibleName(/^Crunchyroll · in inglese/);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    await expect(where.getByText("Sito ufficiale")).toHaveCount(0);
+    await expect(where.getByText("Chiuso")).toHaveCount(0);
+  });
+
+  test("says when AniList lists no streaming site, and shows no trailer button without a trailer", async ({ page }) => {
+    await page.goto("/anime/4");
+    await expect(page.getByRole("region", { name: "Dove vederlo" })).toContainText("AniList non indica piattaforme di streaming");
+    await expect(page.getByRole("button", { name: "Guarda il trailer" })).toHaveCount(0);
+  });
+
+  test("the trailer loads only when asked, without cookies; closing gives the focus back", async ({ page }) => {
+    const requests: string[] = [];
+    await page.route(/youtube/, (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({ status: 200, contentType: "text/html", body: "<title>player</title>" });
+    });
+    await page.goto("/anime/1");
+    await expect(page.locator("iframe")).toHaveCount(0);
+    expect(requests).toEqual([]);
+
+    await page.getByRole("button", { name: "Guarda il trailer" }).click();
+    const player = page.getByRole("region", { name: "Trailer di Hoshi no Kioku" });
+    await expect(player.locator("iframe")).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/Tr41ler-di_Prova\?/);
+    await expect(player.getByRole("button", { name: "Chiudi il trailer" })).toBeFocused();
+    await expect(player.getByRole("link", { name: /Apri su YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/watch?v=Tr41ler-di_Prova");
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
+    expect(requests.every((url) => url.startsWith("https://www.youtube-nocookie.com/"))).toBe(true);
+
+    await player.getByRole("button", { name: "Chiudi il trailer" }).click();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Guarda il trailer" })).toBeFocused();
+  });
+});

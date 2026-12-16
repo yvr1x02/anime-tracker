@@ -10,7 +10,7 @@ const fakeAniList = api === ANILIST_API_URL ? "" : ` ${new URL(api).origin}`;
 
 // Security headers for every response (ADR-0005). Scripts keep 'unsafe-inline': Next.js inlines its
 // bootstrap scripts, and a nonce would make every page dynamic, losing the shared fetch cache of ADR-0003.
-// Everything else is closed: only AniList for data and covers, no frames, no plugins, no foreign forms.
+// Everything else is closed: only AniList for data and covers, frames only for trailers, no plugins, no foreign forms.
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -19,7 +19,8 @@ const contentSecurityPolicy = [
   "font-src 'self'",
   "connect-src 'self' https://graphql.anilist.co",
   "frame-ancestors 'none'",
-  "frame-src 'none'",
+  // The Detail's trailer, loaded only when asked (M11): YouTube without cookies, Dailymotion.
+  "frame-src https://www.youtube-nocookie.com https://www.dailymotion.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://anilist.co",
