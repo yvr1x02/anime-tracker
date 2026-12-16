@@ -40,6 +40,18 @@ const anime = {
       { id: 105, url: "https://old.example/hoshi", site: "Chiuso", type: "STREAMING", language: null, color: null, icon: null, isDisabled: true },
     ],
     trailer: { id: "Tr41ler-di_Prova", site: "youtube" },
+    // Personaggi e doppiatori (M11): a voice actor with two roles, a character with none, one with no name (left out).
+    characters: {
+      edges: [
+        {
+          role: "MAIN",
+          node: { id: 501, name: { full: "Aoi Hoshino" }, image: { medium: null } },
+          voiceActors: [{ id: 601, name: { full: "Rina Voce" }, image: { medium: null } }],
+        },
+        { role: "SUPPORTING", node: { id: 502, name: { full: "Capitano Ren" }, image: { medium: null } }, voiceActors: [] },
+        { role: "BACKGROUND", node: { id: 503, name: { full: null }, image: null }, voiceActors: [] },
+      ],
+    },
   },
   4: {
     id: 4,
@@ -408,6 +420,34 @@ http
       if (query.includes("query Viewer")) {
         response.writeHead(authorized ? 200 : 400, { "Content-Type": "application/json" });
         response.end(JSON.stringify(authorized ? { data: { Viewer: viewer } } : invalidToken));
+        return;
+      }
+      // Studio e doppiatori (M11): Studio di Prova (10) and Rina Voce (601). Like AniList, a studio's and a voice
+      // actor's works include manga and adult titles, which the app leaves out; an unknown id is not found.
+      if (query.includes("query StudioAnime") || query.includes("query StaffAnime")) {
+        const work = (id) => ({ ...listMedia(id), type: "ANIME" });
+        const manga = { ...listMedia(4), id: 40, title: { romaji: "Manga di Prova" }, type: "MANGA" };
+        const data = query.includes("query StudioAnime")
+          ? variables?.id === 10 && {
+              Studio: { id: 10, name: "Studio di Prova", isAnimationStudio: true, media: { nodes: [work(11), work(3), manga, work(1)] } },
+            }
+          : variables?.id === 601 && {
+              Staff: {
+                id: 601,
+                name: { full: "Rina Voce", native: "声リナ" },
+                image: { large: null },
+                characterMedia: {
+                  edges: [
+                    { characterRole: "MAIN", characters: [{ id: 501, name: { full: "Aoi Hoshino" } }], node: work(1) },
+                    { characterRole: "SUPPORTING", characters: [{ id: 504, name: { full: "Aoi bambina" } }], node: work(1) },
+                    { characterRole: "MAIN", characters: [{ id: 505, name: { full: "Segreta" } }], node: work(3) },
+                    { characterRole: "MAIN", characters: [{ id: 506, name: { full: "Nel manga" } }], node: manga },
+                  ],
+                },
+              },
+            };
+        response.writeHead(data ? 200 : 404, { "Content-Type": "application/json" });
+        response.end(JSON.stringify(data ? { data } : notFound));
         return;
       }
       if (failures[variables?.id] > 0) {

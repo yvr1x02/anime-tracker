@@ -122,7 +122,7 @@ const fitsWidth = (page: Page) => page.evaluate(() => document.documentElement.s
 
 test("at 320px no page scrolls sideways, logged out", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const path of ["/", "/ricerca", "/anime/1", "/anime/14", "/lista", "/calendario", "/statistiche", "/accesso", "/pagina-che-non-esiste"]) {
+  for (const path of ["/", "/ricerca", "/anime/1", "/anime/14", "/studio/10", "/persona/601", "/lista", "/calendario", "/statistiche", "/accesso", "/pagina-che-non-esiste"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // The Detail's kanji slide in for half a second: measured once they have settled.

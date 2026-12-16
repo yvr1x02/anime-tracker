@@ -121,6 +121,7 @@ Richiesta del 2026-12-16: portare l'app "a un livello successivo", con nuove fun
 Ordine del piano: Dove vederlo e trailer, pagine di studi e doppiatori, filtri nella Ricerca, "Stessa premessa" dai tag e anime a caso in Stasera, tocco prolungato per aggiungere, riprendi da dove eri.
 
 - **Dove vederlo e trailer nel Dettaglio** (SPEC, "Dettaglio"): `externalLinks` e `trailer` aggiunti alla query del Dettaglio, nessuna richiesta in più; logica in `src/lib/watch.ts` con test. La CSP ammette i frame solo da `youtube-nocookie.com` e `dailymotion.com` (ADR-0005).
+- **Pagine di studi e doppiatori** (SPEC, "Studio e doppiatori"): personaggi e doppiatori aggiunti alla query del Dettaglio; due query nuove (`StudioAnime`, `StaffAnime`), una per pagina, in cache un giorno (ADR-0003). Logica in `src/lib/people.ts` con test.
 
 ## Dopo la v1
 

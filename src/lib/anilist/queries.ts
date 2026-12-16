@@ -50,6 +50,29 @@ export const AnimeDetailQuery = graphql(`
         id
         site
       }
+      characters(sort: [ROLE, RELEVANCE, ID], perPage: 8) {
+        edges {
+          role
+          node {
+            id
+            name {
+              full
+            }
+            image {
+              medium
+            }
+          }
+          voiceActors(language: JAPANESE, sort: [RELEVANCE, ID]) {
+            id
+            name {
+              full
+            }
+            image {
+              medium
+            }
+          }
+        }
+      }
     }
   }
 `);
@@ -283,6 +306,99 @@ export const DeleteListEntryMutation = graphql(`
   mutation DeleteListEntry($id: Int!) {
     DeleteMediaListEntry(id: $id) {
       deleted
+    }
+  }
+`);
+
+// M11: a studio's anime, newest first. Studio.media takes no type or isAdult: the page drops manga and adult
+// anime itself (lib/people.ts). One request, cached on the server for a day (ADR-0003).
+export const StudioAnimeQuery = graphql(`
+  query StudioAnime($id: Int!) {
+    Studio(id: $id) {
+      id
+      name
+      isAnimationStudio
+      media(sort: [START_DATE_DESC], isMain: true, perPage: 25) {
+        nodes {
+          id
+          status
+          title {
+            romaji
+            english
+            native
+          }
+          coverImage {
+            medium
+            large
+            extraLarge
+            color
+          }
+          format
+          season
+          seasonYear
+          episodes
+          duration
+          nextAiringEpisode {
+            episode
+            airingAt
+          }
+          type
+          isAdult
+        }
+      }
+    }
+  }
+`);
+
+// M11: a voice actor and the anime of their roles, newest first; as the studio, filtered in lib/people.ts.
+export const StaffAnimeQuery = graphql(`
+  query StaffAnime($id: Int!) {
+    Staff(id: $id) {
+      id
+      name {
+        full
+        native
+      }
+      image {
+        large
+      }
+      characterMedia(sort: [START_DATE_DESC], perPage: 25) {
+        edges {
+          characterRole
+          characters {
+            id
+            name {
+              full
+            }
+          }
+          node {
+            id
+            status
+            title {
+              romaji
+              english
+              native
+            }
+            coverImage {
+              medium
+              large
+              extraLarge
+              color
+            }
+            format
+            season
+            seasonYear
+            episodes
+            duration
+            nextAiringEpisode {
+              episode
+              airingAt
+            }
+            type
+            isAdult
+          }
+        }
+      }
     }
   }
 `);

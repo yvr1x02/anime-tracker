@@ -950,6 +950,20 @@
     box-shadow: 3px 3px 0 var(--color-ink);
   }
 
+  /* Links to a studio or a voice actor: cyan, underlined, at least 24px tall (WCAG 2.5.8). */
+  .cast-link {
+    display: inline-flex;
+    min-height: 1.5rem;
+    align-items: center;
+    color: var(--color-cyan);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .cast-link:hover {
+    color: var(--color-ink);
+  }
+
   .neon-pink {
     color: var(--color-pink);
     text-shadow: 0 0 28px rgb(255 92 138 / 0.55);

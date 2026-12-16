@@ -63,6 +63,15 @@ La scheda di un anime: copertina, titolo, trama, generi, studio, numero e durata
 - **Prossimi episodi:** elenco dei prossimi episodi non ancora andati in onda (fino a 4), presi dal palinsesto di AniList, con numero, giorno e ora nel fuso del browser. Se non ci sono episodi in programma, la scheda lo dice.
 - **Dove vederlo** (M11): nella colonna laterale, le piattaforme di streaming legali che AniList elenca (`externalLinks` di tipo `STREAMING`, non disattivati, solo indirizzi https), prima quelle in italiano, poi quelle senza lingua, poi le altre; ogni voce apre il sito in una nuova scheda. AniList non dice in quali paesi un sito ha l'anime: lo dice una nota. Senza piattaforme: "AniList non indica piattaforme di streaming per questo anime."
 - **Trailer** (M11): se AniList ha un trailer su YouTube o Dailymotion, il pulsante "Guarda il trailer" apre il video nella pagina, sopra la trama. Il player si carica solo dopo il clic (YouTube da `youtube-nocookie.com`): prima nessuna richiesta parte verso il sito del video. "Chiudi il trailer" lo toglie e riporta il focus sul pulsante; "Apri su YouTube" porta alla pagina del video.
+- **Personaggi e doppiatori** (M11): fino a 8 personaggi, prima i protagonisti, con il ruolo (Protagonista, Secondario, Comparsa) e il primo doppiatore giapponese; il nome del doppiatore porta alla sua pagina. Lo studio porta alla pagina dello studio. Personaggi senza nome non si mostrano; senza personaggi la sezione non compare.
+
+### 3b. Studio e doppiatori (M11)
+
+Due pagine raggiungibili dal Dettaglio, con i dati di AniList (cache di un giorno, ADR-0003), "Torna indietro" e la data dei dati se sono vecchi.
+
+- **Studio** (`/studio/[id]`): nome, se è uno studio d'animazione, e fino a 25 anime principali dello studio, dai più recenti, come card con il pulsante per la lista.
+- **Doppiatore** (`/persona/[id]`): nome, nome giapponese e foto, e gli anime dei suoi ruoli, dai più recenti, ognuno una volta sola con "Voce di" e i personaggi.
+- Come nel resto dell'app: solo anime (niente manga), mai anime per adulti. Un id inesistente o non numerico porta alla pagina 404.
 
 ### 4. La mia lista
 

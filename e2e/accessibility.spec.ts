@@ -11,7 +11,7 @@ test.beforeEach(async ({ request }) => {
 // WCAG 2.0, 2.1 and 2.2 at levels A and AA. Every new page gets an entry here.
 const wcagAA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-for (const path of ["/", "/pagina-che-non-esiste", "/anime/1", "/anime/4", "/anime/5", "/ricerca", "/accesso", "/accesso?esito=uscito", "/lista", "/lista?voto=8", "/calendario", "/statistiche"]) {
+for (const path of ["/", "/pagina-che-non-esiste", "/anime/1", "/anime/4", "/anime/5", "/studio/10", "/persona/601", "/ricerca", "/accesso", "/accesso?esito=uscito", "/lista", "/lista?voto=8", "/calendario", "/statistiche"]) {
   test(`no WCAG A/AA violations on ${path}`, async ({ page }) => {
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page }).withTags(wcagAA).analyze();
