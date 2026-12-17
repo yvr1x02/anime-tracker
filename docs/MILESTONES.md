@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità di `e2e/accessibility.spec.ts` (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge.
 
-**Milestone attiva:** M11
+**Milestone attiva:** nessuna (M11 completata; M12 parte quando l'utente la chiede)
 
 ## M0 — Fondamenta (completata il 2026-11-19)
 
@@ -116,9 +116,9 @@ Richiesta del 2026-12-16: portare l'app "a un livello successivo", con nuove fun
 - Screenshot del README rifatti.
 - **Dopo:** gli effetti rimasti fuori dalla v1 (indicatore che scorre, riposizionamento delle card) e gli scheletri di caricamento delle pagine, da valutare con l'utente.
 
-## M11 — Nuove funzionalità (dal 2026-12-16)
+## M11 — Nuove funzionalità (completata il 2026-12-17)
 
-Ordine del piano: Dove vederlo e trailer, pagine di studi e doppiatori, filtri nella Ricerca, "Stessa premessa" dai tag e anime a caso in Stasera, tocco prolungato per aggiungere, riprendi da dove eri.
+Ordine del piano: Dove vederlo e trailer, pagine di studi e doppiatori, filtri nella Ricerca, "Stessa premessa" dai tag e anime a caso in Stasera, tocco prolungato per aggiungere. "Riprendi da dove eri" era nel piano, ma l'utente l'ha tolto il 2026-12-17.
 
 - **Dove vederlo e trailer nel Dettaglio** (SPEC, "Dettaglio"): `externalLinks` e `trailer` aggiunti alla query del Dettaglio, nessuna richiesta in più; logica in `src/lib/watch.ts` con test. La CSP ammette i frame solo da `youtube-nocookie.com` e `dailymotion.com` (ADR-0005).
 - **Pagine di studi e doppiatori** (SPEC, "Studio e doppiatori"): personaggi e doppiatori aggiunti alla query del Dettaglio; due query nuove (`StudioAnime`, `StaffAnime`), una per pagina, in cache un giorno (ADR-0003). Logica in `src/lib/people.ts` con test.
@@ -126,7 +126,10 @@ Ordine del piano: Dove vederlo e trailer, pagine di studi e doppiatori, filtri n
 - **"Stessa premessa" e "Pesca a caso"** (SPEC, "Dettaglio" e "Cosa guardo stasera?"): i tag aggiunti alla query del Dettaglio, una query nuova (`SamePremise`) in cache come il Dettaglio; logica in `src/lib/premise.ts` con test. "Pesca a caso" usa le candidate già calcolate, senza richieste.
 - **Tocco prolungato per aggiungere** (SPEC, "Requisiti trasversali"): `src/components/long-press.tsx` (solo eventi touch, 500 ms, annullato oltre 10 px) e le azioni rapide nel pulsante "+" (`list-actions.tsx`), in un `<dialog>` nativo. Nessuna richiesta in più: salva come il "+".
 
+## M12 — Lingue e Wrapped (in attesa)
+
+Nel piano del 2026-12-16: interfaccia in italiano e in inglese (solo queste due, decisione del 2026-12-16) e il Wrapped annuale. Si comincia quando l'utente lo chiede, con il piano approvato prima del codice.
+
 ## Dopo la v1
 
-- Wrapped annuale.
 - **Effetti di DESIGN non fatti nella v1** (decisione del 2026-11-24; descrizioni in DESIGN, "Effetti" e "View Transitions"): l'indicatore della pagina attiva che scorre verso la nuova voce (`nav-indicator`), il riposizionamento delle card al cambio di filtro in La mia lista e nel Calendario (`card-{id}`), le animazioni degli elementi che entrano o escono senza corrispondente (`:only-child`). Ognuno con la misura a CPU 4×.
