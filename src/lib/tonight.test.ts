@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { i18nFor } from "@/i18n/testing";
 import type { MediaFormat, MediaListStatus, MediaStatus } from "@/gql/graphql";
 import type { ListEntry } from "./list";
 import { TIME_OPTIONS, type TimeOption, formatMinutes, inListSince, tonightCandidates, tonightPages } from "./tonight";
@@ -48,8 +49,10 @@ function entry(title: string, { status, progress = 0, updatedAt = 0, createdAt =
   };
 }
 
+const { t } = i18nFor("it");
+
 const reasons = (time: TimeOption, list: ListEntry[]) =>
-  tonightCandidates(list, time, now).map(({ entry: e, kind, reason }) => [e.media.title?.romaji, kind, reason]);
+  tonightCandidates(t, list, time, now).map(({ entry: e, kind, reason }) => [e.media.title?.romaji, kind, reason]);
 
 // A list with every kind: what each time choice makes of it.
 const list = [
@@ -114,18 +117,18 @@ describe("tonightCandidates", () => {
   });
 
   it("says since when a Da vedere title is in the list", () => {
-    const [film] = tonightCandidates(list, hours2, now).filter((s) => s.kind === 4);
+    const [film] = tonightCandidates(t, list, hours2, now).filter((s) => s.kind === 4);
     expect(film.since).toBe("È nella tua lista da 6 mesi");
   });
 
   it("leaves out what is too long, paused, not out yet or without a duration", () => {
-    expect(reasons({ ...min30, minutes: 20 }, list)).toEqual([]);
+    expect(reasons({ minutes: 20 } as unknown as TimeOption, list)).toEqual([]);
   });
 });
 
 describe("tonightPages", () => {
   it("first the best of each kind in priority order, then the rest 3 at a time", () => {
-    const pages = tonightPages(tonightCandidates(list, hours2, now)).map((page) =>
+    const pages = tonightPages(tonightCandidates(t, list, hours2, now)).map((page) =>
       page.map((s) => s.entry.media.title?.romaji),
     );
     expect(pages).toEqual([
@@ -141,7 +144,7 @@ describe("tonightPages", () => {
       entry("C", { status: "PLANNING", createdAt: 30, media: { status: "FINISHED", episodes: 12, duration: 24 } }),
       entry("D", { status: "PLANNING", createdAt: 40, media: { status: "FINISHED", episodes: 12, duration: 24 } }),
     ];
-    const pages = tonightPages(tonightCandidates(planning, hour1, now)).map((page) =>
+    const pages = tonightPages(tonightCandidates(t, planning, hour1, now)).map((page) =>
       page.map((s) => s.entry.media.title?.romaji),
     );
     expect(pages).toEqual([["A", "B", "C"], ["D"]]);
@@ -153,7 +156,7 @@ describe("tonightPages", () => {
       entry("Da recuperare B", { status: "CURRENT", progress: 1, updatedAt: 200, media: { status: "FINISHED", episodes: 50, duration: 24 } }),
       entry("Da cominciare", { status: "PLANNING", createdAt: 10, media: { status: "FINISHED", episodes: 12, duration: 24 } }),
     ];
-    const [first] = tonightPages(tonightCandidates(mixed, min30, now));
+    const [first] = tonightPages(tonightCandidates(t, mixed, min30, now));
     expect(first.map((s) => s.entry.media.title?.romaji)).toEqual(["Da recuperare A", "Da recuperare B", "Da cominciare"]);
   });
 
@@ -172,7 +175,7 @@ describe("formatMinutes", () => {
     [120, "2 ore"],
     [168, "2 ore e 48 minuti"],
   ])("%s → %s", (minutes, text) => {
-    expect(formatMinutes(minutes)).toBe(text);
+    expect(formatMinutes(t, minutes)).toBe(text);
   });
 });
 
@@ -183,10 +186,10 @@ describe("inListSince", () => {
     [150, "È nella tua lista da 4 mesi"],
     [400, "È nella tua lista da 13 mesi"],
   ])("%s days ago → %s", (days, text) => {
-    expect(inListSince(nowSeconds - days * DAY, now)).toBe(text);
+    expect(inListSince(t, nowSeconds - days * DAY, now)).toBe(text);
   });
 
   it("is null without a date", () => {
-    expect(inListSince(null, now)).toBeNull();
+    expect(inListSince(t, null, now)).toBeNull();
   });
 });

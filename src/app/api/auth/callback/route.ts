@@ -1,3 +1,4 @@
+import { localePath, parsePath } from "@/i18n/paths";
 import { type NextRequest, NextResponse } from "next/server";
 import { OAUTH_STATE_COOKIE } from "@/lib/auth/cookies";
 import { safeReturnPath } from "@/lib/auth/request-checks";
@@ -18,7 +19,9 @@ export async function GET(request: NextRequest) {
   const config = oauthConfig();
 
   function backToLogin(outcome: "annullato" | "errore" | "non-disponibile") {
-    const response = NextResponse.redirect(new URL(`/accesso?esito=${outcome}`, request.url));
+    // The login page in the language of the page the login started from (ADR-0006).
+    const { locale } = parsePath(saved ? safeReturnPath(saved.returnTo) : "/");
+    const response = NextResponse.redirect(new URL(localePath(locale, `/accesso?esito=${outcome}`), request.url));
     clearOAuthState(response);
     return response;
   }

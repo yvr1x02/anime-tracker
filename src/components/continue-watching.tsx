@@ -6,6 +6,7 @@ import { EntryControls } from "@/components/anime-list";
 import type { EditOutcome } from "@/components/entry-editor";
 import { NotLoggedInError } from "@/lib/auth/errors";
 import { useViewer } from "@/lib/auth/use-viewer";
+import { useI18n } from "@/i18n/use-i18n";
 import { animeTitle } from "@/lib/anime-labels";
 import { MAX_CONTINUE, backlogText, continueWatching } from "@/lib/backlog";
 import { cardGrid } from "@/lib/card-grid";
@@ -18,6 +19,7 @@ import { useNow } from "@/lib/use-now";
  * shows only when the name cookie says the user is logged in, so logged-out visitors see nothing move.
  */
 export function ContinueWatching() {
+  const { t } = useI18n();
   const viewer = useViewer();
   const list = useMyList(Boolean(viewer));
   const now = useNow();
@@ -31,9 +33,9 @@ export function ContinueWatching() {
     return (
       <section aria-labelledby="continua" className="mt-8">
         <h2 id="continua" className="text-h2">
-          Continua a guardare
+          {t("continue.heading")}
         </h2>
-        <p className="mt-2 text-ink-muted">Non riesco a leggere la tua lista da AniList in questo momento.</p>
+        <p className="mt-2 text-ink-muted">{t("continue.unreadable")}</p>
       </section>
     );
   }
@@ -42,9 +44,9 @@ export function ContinueWatching() {
     return (
       <section aria-labelledby="continua" aria-busy="true" className="mt-8">
         <h2 id="continua" className="text-h2">
-          Continua a guardare
+          {t("continue.heading")}
         </h2>
-        <p className="sr-only">Caricamento…</p>
+        <p className="sr-only">{t("common.loading")}</p>
         <ul aria-hidden="true" className={`${cardGrid} mt-4 max-h-[26rem] overflow-hidden`}>
           {Array.from({ length: MAX_CONTINUE }, (_, index) => (
             <li key={index}>
@@ -64,14 +66,14 @@ export function ContinueWatching() {
    * title, or to the section's heading after the last one, and the live region says why.
    */
   function moveFocusPast(index: number, caughtUp: boolean) {
-    const title = animeTitle(items[index].entry.media.title);
+    const title = animeTitle(items[index].entry.media.title, t);
     const next = items[index + 1];
     const target = document.getElementById(next ? `continua-${next.entry.media.id}` : "continua");
     // The next card's title link, or the heading itself.
     (target?.querySelector<HTMLElement>("a") ?? target)?.focus();
-    setAnnouncement(caughtUp ? `Sei in pari con ${title}` : `${title} non è più in Continua a guardare`);
+    setAnnouncement(caughtUp ? t("continue.caughtUpWith", { title }) : t("continue.left", { title }));
     if (items.length === 1) {
-      setEmptyNote(caughtUp ? "Sei in pari: nessun episodio arretrato." : "Nessun altro anime da continuare.");
+      setEmptyNote(caughtUp ? t("continue.caughtUpNote") : t("continue.noneLeft"));
     }
   }
 
@@ -92,7 +94,7 @@ export function ContinueWatching() {
   return (
     <section aria-labelledby="continua" className="mt-8">
       <h2 id="continua" tabIndex={-1} className="text-h2 focus:outline-none">
-        Continua a guardare
+        {t("continue.heading")}
       </h2>
       <p role="status" className="sr-only">
         {announcement}
@@ -104,10 +106,10 @@ export function ContinueWatching() {
             <AnimeCard anime={entry.media} transitionScope="continua">
               {entry.status === "REPEATING" && (
                 <p>
-                  <span className="rounded-control bg-raised px-2 py-0.5 text-label uppercase">Rewatch</span>
+                  <span className="rounded-control bg-raised px-2 py-0.5 text-label uppercase">{t("continue.rewatch")}</span>
                 </p>
               )}
-              <p className="text-small font-medium text-cyan tabular-nums">{backlogText(behind, entry.media.status)}</p>
+              <p className="text-small font-medium text-cyan tabular-nums">{backlogText(t, behind, entry.media.status)}</p>
               <EntryControls
                 entry={entry}
                 onAddEpisode={behind === 1 ? () => moveFocusPast(index, true) : undefined}

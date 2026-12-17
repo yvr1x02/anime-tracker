@@ -1,0 +1,442 @@
+{
+  "format": {
+    "TV": "TV",
+    "TV_SHORT": "TV short",
+    "MOVIE": "Movie",
+    "SPECIAL": "Special",
+    "OVA": "OVA",
+    "ONA": "ONA",
+    "MUSIC": "Music video",
+    "MANGA": "Manga",
+    "NOVEL": "Light novel",
+    "ONE_SHOT": "One shot"
+  },
+  "season": {
+    "WINTER": "Winter",
+    "SPRING": "Spring",
+    "SUMMER": "Summer",
+    "FALL": "Fall"
+  },
+  "status": {
+    "FINISHED": "Finished",
+    "RELEASING": "Airing",
+    "NOT_YET_RELEASED": "Not yet aired",
+    "CANCELLED": "Cancelled",
+    "HIATUS": "On hiatus"
+  },
+  "listStatus": {
+    "CURRENT": "Watching",
+    "PLANNING": "Plan to watch",
+    "COMPLETED": "Completed",
+    "PAUSED": "Paused",
+    "DROPPED": "Dropped",
+    "REPEATING": "Rewatching"
+  },
+  "genre": {
+    "action": "Action",
+    "adventure": "Adventure",
+    "comedy": "Comedy",
+    "drama": "Drama",
+    "ecchi": "Ecchi",
+    "fantasy": "Fantasy",
+    "hentai": "Hentai",
+    "horror": "Horror",
+    "mahouShoujo": "Mahou Shoujo",
+    "mecha": "Mecha",
+    "music": "Music",
+    "mystery": "Mystery",
+    "psychological": "Psychological",
+    "romance": "Romance",
+    "sciFi": "Sci-Fi",
+    "sliceOfLife": "Slice of Life",
+    "sports": "Sports",
+    "supernatural": "Supernatural",
+    "thriller": "Thriller"
+  },
+  "anime": {
+    "untitled": "Untitled anime",
+    "episodes": "{count, plural, one {# episode} other {# episodes}}"
+  },
+  "freshness": {
+    "today": "Data updated at {time}.",
+    "otherDay": "Data updated on {date} at {time}."
+  },
+  "backlog": {
+    "behind": "You're {count, plural, one {# episode} other {# episodes}} behind",
+    "left": "{count, plural, one {# episode} other {# episodes}} to go"
+  },
+  "entry": {
+    "seen": "{count} seen",
+    "seenEpisodes": "{count, plural, one {# episode} other {# episodes}} seen",
+    "score": "score {score}"
+  },
+  "duration": {
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "hoursMinutes": "{hours, plural, one {# hour} other {# hours}} {minutes, plural, one {# minute} other {# minutes}}"
+  },
+  "tonight": {
+    "time": {
+      "m30": "30 minutes",
+      "m60": "1 hour",
+      "m120": "2 hours",
+      "m180": "Whole evening"
+    },
+    "fits": {
+      "m30": "your 30 minutes",
+      "m60": "your hour",
+      "m120": "your 2 hours",
+      "m180": "your evening"
+    },
+    "since": "On your list for {count, plural, one {# month} other {# months}}",
+    "sinceLessThanMonth": "On your list for less than a month",
+    "reason": {
+      "finish": "{count, plural, one {# episode to go: {time}} other {# episodes to go: finish it in {time}}}",
+      "catchUpAll": "You're {count, plural, one {# episode} other {# episodes}} behind: {time}",
+      "catchUpSome": "You're {count, plural, one {# episode} other {# episodes}} behind: {tonight} tonight, {time}",
+      "leftSome": "{count, plural, one {# episode} other {# episodes}} to go: {tonight} tonight, {time}",
+      "movie": "A {time} movie: fits {fits}",
+      "oneEpisode": "One {time} episode: fits {fits}",
+      "allEpisodes": "{count} episodes in {time}: they fit {fits}",
+      "start": "Start it: {count, plural, one {# episode} other {# episodes}} in {time}"
+    },
+    "heading": "What should I watch tonight?",
+    "howMuchTime": "How much time do you have?",
+    "forTime": {
+      "m30": "for 30 minutes",
+      "m60": "for 1 hour",
+      "m120": "for 2 hours",
+      "m180": "for the whole evening"
+    },
+    "nothingFits": {
+      "m30": "Nothing in the list fits in 30 minutes.",
+      "m60": "Nothing in the list fits in 1 hour.",
+      "m120": "Nothing in the list fits in 2 hours.",
+      "m180": "Nothing in the list fits in an evening."
+    },
+    "tryWith": {
+      "m30": "Try 30 minutes",
+      "m60": "Try 1 hour",
+      "m120": "Try 2 hours",
+      "m180": "Try the whole evening"
+    },
+    "expired": "Your AniList session has expired.",
+    "loginForProposals": "<login>Log in again</login> to get suggestions from your list.",
+    "demoUnavailable": "The demo list isn't available right now.",
+    "loginWithAniList": "<login>Log in with AniList</login> to get suggestions from your list.",
+    "searching": "Looking for suggestions…",
+    "demoNotice": "Demo mode: suggestions from {name}'s public list on AniList. <login>Log in with AniList</login> to use yours.",
+    "emptyList": "The list is empty: add something from Search or from this season's anime.",
+    "searchAnime": "Search for an anime",
+    "picked": "Picked at random {forTime}: {title}",
+    "pickAgain": "Pick again",
+    "backToProposals": "Back to the suggestions",
+    "proposals": "{count, plural, one {1 suggestion} other {# suggestions}} {forTime}",
+    "more": "{count, plural, one {Another suggestion} other {# more suggestions}} {forTime}",
+    "again": "{count, plural, one {The first suggestion again} other {The first # suggestions again}} {forTime}",
+    "restart": "Start over",
+    "moreButton": "More suggestions",
+    "pick": "Pick at random"
+  },
+  "errors": {
+    "unreachable": "I can't reach AniList right now. Try again in a few minutes."
+  },
+  "meta": {
+    "description": "Unofficial AniList client to follow your anime: the current season, search, the release calendar and your AniList list."
+  },
+  "layout": {
+    "skip": "Skip to content",
+    "footer": "Anime Tracker is an unofficial AniList client, not affiliated with AniList. Data provided by <link>AniList</link>.",
+    "switchLanguage": "IT, Leggi in italiano"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "list": "My list",
+    "calendar": "Calendar",
+    "stats": "Stats"
+  },
+  "account": {
+    "login": "Log in",
+    "logout": "Log out"
+  },
+  "common": {
+    "back": "Go back",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "close": "Close",
+    "newTab": "(opens in a new tab)"
+  },
+  "login": {
+    "title": "Log in",
+    "heading": "Log in with AniList",
+    "outcome": {
+      "annullato": "Login cancelled: you didn't authorise Anime Tracker on AniList.",
+      "errore": "The login couldn't be completed. Try again in a few minutes.",
+      "non-disponibile": "Logging in with AniList isn't active in this version of the site, only on the main site.",
+      "uscito": "You've logged out of Anime Tracker. To revoke access completely, use <revoke>Settings → Apps</revoke> in your AniList account."
+    },
+    "unofficial": "Anime Tracker is an unofficial AniList client, not affiliated with AniList.",
+    "listStays": "Your list stays on AniList: Anime Tracker reads and changes it for you, without keeping copies.",
+    "scope": "AniList gives apps access to almost all of your account's data; Anime Tracker only uses it for your list.",
+    "cookie": "The access key stays for 30 days in a cookie in your browser, which the page's JavaScript can't read. Logging out deletes it; to revoke access completely, use <revoke>Settings → Apps</revoke> in your AniList account."
+  },
+  "home": {
+    "currentSeason": "Current season",
+    "otherSeason": "The rest of the season",
+    "emptySeason": "AniList has no anime for this season yet."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This address doesn't match any page of Anime Tracker.",
+    "home": "Back to Home"
+  },
+  "error": {
+    "title": "Page unavailable",
+    "body": "I can't load the data from AniList. Try again in a few minutes."
+  },
+  "detail": {
+    "format": "Format",
+    "episodes": "Episodes",
+    "duration": "Duration",
+    "perEpisode": "{minutes} min per episode",
+    "season": "Season",
+    "status": "Status",
+    "plot": "Synopsis",
+    "plotSource": "(from AniList)",
+    "noPlot": "No synopsis available.",
+    "genres": "Genres",
+    "sheet": "Details",
+    "info": "Information",
+    "nativeTitle": "Original title",
+    "studios": "Studios"
+  },
+  "studio": {
+    "description": "{name}'s anime, newest first, with AniList's data.",
+    "animationStudio": "Animation studio",
+    "studio": "Studio",
+    "heading": "Anime, newest first",
+    "empty": "AniList has no anime from this studio."
+  },
+  "person": {
+    "description": "{name}'s anime roles, newest first, with AniList's data.",
+    "kicker": "Voice acting",
+    "heading": "Roles, newest first",
+    "empty": "AniList has no anime roles for this person.",
+    "voiceOf": "Voice of {names}"
+  },
+  "search": {
+    "title": "Search",
+    "field": "Anime title",
+    "submit": "Search",
+    "help": "At least 3 characters, or no title and a filter. AniList knows titles in romaji and in English.",
+    "results": "{count, plural, one {1 result} other {# results}}",
+    "firstResults": "The first {count} results",
+    "forTerm": "for “{term}”",
+    "withFilters": "with the filters",
+    "resultsHeading": "Results",
+    "filters": "Filters",
+    "genre": "Genre",
+    "format": "Format",
+    "status": "Status",
+    "year": "Year",
+    "order": "Sort by",
+    "all": "All",
+    "relevance": "Relevance",
+    "popularity": "Popularity",
+    "clearFilters": "Clear filters",
+    "sort": {
+      "popolarita": "Popularity",
+      "punteggio": "Score",
+      "recenti": "Newest"
+    },
+    "rateLimited": "AniList is receiving too many requests. Trying again in {count, plural, one {# second} other {# seconds}}.",
+    "noResultsFiltered": "No results for “{term}” with the filters {filters}. Try removing some.",
+    "noAnimeFiltered": "No anime with the filters {filters}. Try removing some.",
+    "noResults": "No results for “{term}”. Try the title in romaji or in English."
+  },
+  "quickSearch": {
+    "heading": "Search for an anime",
+    "help": "At least 3 characters, in romaji or in English. Arrows to choose, Enter to open.",
+    "allResults": "All results for “{term}”",
+    "button": "Search"
+  },
+  "demo": {
+    "notice": "Demo mode: {name}'s public list on AniList, read only. <login>Log in with AniList</login> to see and edit yours.",
+    "unavailable": "The demo list isn't available right now. <login>Log in with AniList</login> to see yours."
+  },
+  "card": {
+    "nextEpisode": "Next episode: ",
+    "episodeShort": "Ep. {episode}"
+  },
+  "list": {
+    "empty": "No anime{status, select, none {} other { in “{status}”}}.",
+    "emptyScore": "No anime scored {score}{status, select, none {} other { in “{status}”}}.",
+    "removed": "{title}: removed from the list",
+    "movedTo": "{title}: moved to “{status}”",
+    "noStatus": "no status",
+    "scored": "{title}: score {score}",
+    "scoreRemoved": "{title}: score removed",
+    "scoreFilterRemoved": "Score filter removed",
+    "heading": "Anime in the list",
+    "scoreFilterLabel": "Score {score}, remove the filter",
+    "scoreFilter": "Score {score}",
+    "filterByStatus": "Filter by status",
+    "all": "All",
+    "addEpisode": "+1 episode watched: {title}",
+    "edit": "Edit"
+  },
+  "strip": {
+    "heading": "Airing now",
+    "resume": "Resume",
+    "pause": "Pause"
+  },
+  "cast": {
+    "heading": "Characters and voice actors",
+    "voicedBy": "Voiced by ",
+    "voiceActing": "Voice actor",
+    "role": {
+      "MAIN": "Main",
+      "SUPPORTING": "Supporting",
+      "BACKGROUND": "Background"
+    }
+  },
+  "continue": {
+    "heading": "Continue watching",
+    "unreadable": "I can't read your list from AniList right now.",
+    "caughtUpWith": "You're caught up with {title}",
+    "left": "{title} is no longer in Continue watching",
+    "caughtUpNote": "You're caught up: no episodes to catch up on.",
+    "noneLeft": "No other anime to continue.",
+    "rewatch": "Rewatch"
+  },
+  "emptyList": {
+    "demo": "The list is empty.",
+    "own": "The list is empty: add something from <search>Search</search> or from <season>this season's anime</season>."
+  },
+  "editor": {
+    "editTitle": "Edit “{title}”",
+    "addTitle": "Add “{title}” to the list",
+    "status": "Status",
+    "episodesOf": "Episodes watched (of {total})",
+    "episodes": "Episodes watched",
+    "completedBecomes": "With “Completed” they become {total}.",
+    "score": "Score",
+    "scoreInvalid": "Invalid score: write a number from 1.0 to 10.0, with at most one decimal, or leave it empty.",
+    "scoreHelp": "From 1.0 to 10.0, with one decimal (for example 8.5). Empty: no score.",
+    "notes": "Notes",
+    "confirmDelete": "Remove “{title}” from your list on AniList? This can't be undone.",
+    "delete": "Remove",
+    "keep": "Don't remove",
+    "save": "Save",
+    "cancel": "Cancel",
+    "deleteFromList": "Remove from list",
+    "buttonLabel": "{label}: {title}"
+  },
+  "featured": {
+    "badge": "No. 1 of the season"
+  },
+  "listActions": {
+    "loginToAdd": "Log in with AniList to add “{title}” to your list",
+    "loginNeeded": "To add it to your list you need to log in with AniList.",
+    "login": "Log in with AniList",
+    "notInList": "Not in your list.",
+    "statusGroup": "Status in the list",
+    "inMyList": "{title}: in my list",
+    "openDetail": "Open the page",
+    "add": "Add to list",
+    "loginRequired": "You need to log in with AniList.",
+    "inList": "✓ In my list"
+  },
+  "editing": {
+    "expired": "Your AniList session has expired: the change wasn't saved. <login>Log in again</login>.",
+    "rateLimited": "AniList is receiving too many requests: the change wasn't saved. Try again in {count, plural, one {# second} other {# seconds}}.",
+    "rateLimitedMinutes": "AniList is receiving too many requests: the change wasn't saved. Try again in a few minutes.",
+    "unreachable": "I can't reach AniList: the change wasn't saved and the previous value is back."
+  },
+  "stats": {
+    "episodes": "Episodes watched",
+    "hours": "Hours watched",
+    "averageScore": "Average score",
+    "withoutDuration": "{count, plural, one {1 anime without a duration on AniList isn't counted in the hours.} other {# anime without a duration on AniList aren't counted in the hours.}}",
+    "noScores": "No anime has a score.",
+    "byStatus": "Anime by status",
+    "studios": "Top studios",
+    "noStudios": "AniList doesn't list the studio of the anime watched.",
+    "studioCount": "{count} anime",
+    "genres": "Top genres",
+    "noGenres": "No genres: the list has no watched anime yet.",
+    "genresCaption": "The top {count} genres by number of anime",
+    "genre": "Genre",
+    "anime": "Anime"
+  },
+  "ownList": {
+    "expired": "Your AniList session has expired or was revoked. <login>Log in again</login> to see your list."
+  },
+  "scoreChart": {
+    "heading": "Score distribution",
+    "column": "Score {score}: {count} anime, open My list",
+    "table": "Chart data as a table",
+    "score": "Score",
+    "anime": "Anime"
+  },
+  "premise": {
+    "heading": "Same premise",
+    "intro": "Anime with the same main themes, according to AniList's tags.",
+    "shared": "In common: "
+  },
+  "trailer": {
+    "name": "{title} trailer",
+    "watch": "Watch the trailer",
+    "close": "Close the trailer",
+    "openOn": "Open on {site}"
+  },
+  "upcoming": {
+    "heading": "Upcoming episodes",
+    "none": "No episodes scheduled.",
+    "timeZone": "Japanese air times, in your browser's time zone ({zone}).",
+    "next": "Next: "
+  },
+  "watch": {
+    "heading": "Where to watch",
+    "none": "AniList lists no streaming sites for this anime.",
+    "note": "Data from AniList: availability can change from country to country.",
+    "language": {
+      "Italian": "in Italian",
+      "English": "in English",
+      "Japanese": "in Japanese",
+      "Spanish": "in Spanish",
+      "French": "in French",
+      "German": "in German",
+      "Portuguese": "in Portuguese"
+    }
+  },
+  "calendar": {
+    "timeZone": "Japanese air times, in your browser's time zone ({zone}).",
+    "which": "Which anime",
+    "all": "All",
+    "onlyMine": "Only my list",
+    "days": "Days of the week",
+    "episodesShort": "{count} ep.",
+    "today": ", today",
+    "episodes": "{count, plural, one {1 episode} other {# episodes}}",
+    "yourList": "your list",
+    "demoList": "the demo list",
+    "weeks": "Weeks",
+    "thisWeek": "Back to this week",
+    "nextWeek": "Next week",
+    "noEpisodes": "No episodes on this day.",
+    "noEpisodesYours": "No episodes on this day from the anime in your list.",
+    "noEpisodesDemo": "No episodes on this day from the anime in the demo list.",
+    "now": "Now",
+    "aired": "Already aired: ",
+    "expired": "Your AniList session has expired.",
+    "loginAgain": "<login>Log in again</login> to filter your list.",
+    "demoUnavailable": "The demo list isn't available right now.",
+    "loginWithAniList": "<login>Log in with AniList</login> to filter your list.",
+    "reading": "Reading the list…",
+    "demoNotice": "Demo mode: episodes of the anime in {name}'s public list on AniList. <login>Log in with AniList</login> to use yours.",
+    "onlyYours": "Only the anime in your list.",
+    "onlyDemo": "Only the anime in the demo list."
+  }
+}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { i18nFor } from "@/i18n/testing";
 import { calendarListIds, entrySummary, listEntries } from "./list";
 
 const media = (id: number, isAdult = false) => ({
@@ -57,7 +58,7 @@ describe("entrySummary", () => {
     [{ progress: 1, score: null, media: { episodes: null } }, "1 episodio visto"],
     [{ progress: null, score: null, media: { episodes: null } }, "0 episodi visti"],
   ])("%j → %s", (value, expected) => {
-    expect(entrySummary(value)).toBe(expected);
+    expect(entrySummary(i18nFor("it"), value)).toBe(expected);
   });
 });
 

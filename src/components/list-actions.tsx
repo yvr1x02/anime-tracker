@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Link, useLocalePath } from "@/i18n/link";
+import { useI18n } from "@/i18n/use-i18n";
 import { type MouseEvent, type ReactNode, type RefObject, useCallback, useRef } from "react";
 import { EditEntryButton } from "@/components/entry-editor";
 import { useListEditing } from "@/components/list-editing";
 import { useRegisterQuickActions } from "@/components/long-press";
 import type { MediaListStatus } from "@/gql/graphql";
-import { animeTitle, listStatusLabel } from "@/lib/anime-labels";
+import { animeTitle, LIST_STATUSES, listStatusLabel } from "@/lib/anime-labels";
 import { useViewer } from "@/lib/auth/use-viewer";
 import { type CardMedia, entrySummary } from "@/lib/list";
 import { useListEntry } from "@/lib/my-list";
@@ -21,12 +22,13 @@ type Media = CardMedia;
 function useLoginLink() {
   const pathname = usePathname();
   const router = useRouter();
+  const localize = useLocalePath();
   return {
     href: `/accesso?da=${encodeURIComponent(pathname)}`,
     onClick(event: MouseEvent<HTMLAnchorElement>) {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      router.push(`/accesso?da=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      router.push(localize(`/accesso?da=${encodeURIComponent(window.location.pathname + window.location.search)}`));
     },
   };
 }
@@ -44,7 +46,9 @@ export function ListToggle({ media }: { media: Media }) {
   const quick = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const loginLink = useRef<HTMLAnchorElement>(null);
-  const title = animeTitle(media.title);
+  const i18n = useI18n();
+  const { t } = i18n;
+  const title = animeTitle(media.title, t);
   const openQuick = useCallback(() => quick.current?.showModal(), []);
   // M11: a long press on the card opens these quick actions (long-press.tsx).
   useRegisterQuickActions(status.state === "unknown" ? null : openQuick);
@@ -56,16 +60,16 @@ export function ListToggle({ media }: { media: Media }) {
         <Link
           {...login}
           ref={loginLink}
-          aria-label={`Accedi con AniList per aggiungere «${title}» alla tua lista`}
+          aria-label={t("listActions.loginToAdd", { title })}
           className="list-toggle"
         >
           <span aria-hidden="true">+</span>
         </Link>
         <QuickActions dialog={quick} media={media} title={title} onClose={() => loginLink.current?.focus()}>
-          <p className="mt-2 text-small text-ink-muted">Per aggiungerlo alla tua lista serve l&apos;accesso con AniList.</p>
+          <p className="mt-2 text-small text-ink-muted">{t("listActions.loginNeeded")}</p>
           <p className="mt-4">
             <Link {...login} className="button button-primary inline-flex items-center">
-              Accedi con AniList
+              {t("listActions.login")}
             </Link>
           </p>
         </QuickActions>
@@ -82,10 +86,10 @@ export function ListToggle({ media }: { media: Media }) {
     <>
       <QuickActions dialog={quick} media={media} title={title} onClose={() => button.current?.focus()}>
         <p className="mt-2 text-small text-ink-muted tabular-nums">
-          {entry ? `${entry.status ? `${listStatusLabel[entry.status]} · ` : ""}${entrySummary(entry)}` : "Non è nella tua lista."}
+          {entry ? `${entry.status ? `${listStatusLabel(t, entry.status)} · ` : ""}${entrySummary(i18n, entry)}` : t("listActions.notInList")}
         </p>
-        <div role="group" aria-label="Stato nella lista" className="mt-4 grid grid-cols-2 gap-2">
-          {(Object.keys(listStatusLabel) as MediaListStatus[]).map((option) => (
+        <div role="group" aria-label={t("listActions.statusGroup")} className="mt-4 grid grid-cols-2 gap-2">
+          {LIST_STATUSES.map((option) => (
             <button
               key={option}
               type="button"
@@ -93,7 +97,7 @@ export function ListToggle({ media }: { media: Media }) {
               onClick={() => choose(option)}
               className="button"
             >
-              {listStatusLabel[option]}
+              {listStatusLabel(t, option)}
             </button>
           ))}
         </div>
@@ -107,7 +111,7 @@ export function ListToggle({ media }: { media: Media }) {
               }}
               className="button w-full border-danger text-danger"
             >
-              Elimina dalla lista
+              {t("editor.deleteFromList")}
             </button>
           </p>
         )}
@@ -116,7 +120,7 @@ export function ListToggle({ media }: { media: Media }) {
         ref={button}
         type="button"
         aria-pressed={entry !== null}
-        aria-label={`${title}: nella mia lista`}
+        aria-label={t("listActions.inMyList", { title })}
         onClick={() => (entry ? confirm.current?.showModal() : void save({ media, entry: null }, { status: "PLANNING" }))}
         className="list-toggle"
       >
@@ -129,10 +133,10 @@ export function ListToggle({ media }: { media: Media }) {
           onClose={() => button.current?.focus()}
           className="entry-editor"
         >
-          <p id={`${media.id}-remove`}>Eliminare «{title}» dalla lista su AniList? Non si può annullare.</p>
+          <p id={`${media.id}-remove`}>{t("editor.confirmDelete", { title })}</p>
           <p className="mt-2 text-small text-ink-muted">
-            {entry.status && `${listStatusLabel[entry.status]} · `}
-            {entrySummary(entry)}
+            {entry.status && `${listStatusLabel(t, entry.status)} · `}
+            {entrySummary(i18n, entry)}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
@@ -143,10 +147,10 @@ export function ListToggle({ media }: { media: Media }) {
               }}
               className="button border-danger text-danger"
             >
-              Elimina
+              {t("editor.delete")}
             </button>
             <button type="button" onClick={() => confirm.current?.close()} className="button">
-              Non eliminare
+              {t("editor.keep")}
             </button>
           </div>
         </dialog>
@@ -172,6 +176,7 @@ function QuickActions({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <dialog ref={dialog} aria-labelledby={`${media.id}-quick`} onClose={onClose} className="entry-editor">
       <h2 id={`${media.id}-quick`} className="text-h3">
@@ -180,10 +185,10 @@ function QuickActions({
       {children}
       <div className="mt-4 flex flex-wrap gap-2">
         <Link href={`/anime/${media.id}`} className="button inline-flex items-center">
-          Apri la scheda
+          {t("listActions.openDetail")}
         </Link>
         <button type="button" onClick={() => dialog.current?.close()} className="button">
-          Chiudi
+          {t("common.close")}
         </button>
       </div>
     </dialog>
@@ -195,6 +200,8 @@ export function DetailListAction({ media }: { media: Media }) {
   const viewer = useViewer();
   const status = useListEntry(media.id, viewer === undefined ? undefined : viewer !== null);
   const login = useLoginLink();
+  const i18n = useI18n();
+  const { t } = i18n;
 
   // Same height before the browser knows, so the header does not move.
   if (status.state === "unknown") return <div className="mt-6 min-h-11" />;
@@ -202,9 +209,9 @@ export function DetailListAction({ media }: { media: Media }) {
     return (
       <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
         <Link {...login} className="button button-primary inline-flex items-center">
-          Aggiungi alla lista
+          {t("listActions.add")}
         </Link>
-        <span className="text-small text-ink-muted">Serve l&apos;accesso con AniList.</span>
+        <span className="text-small text-ink-muted">{t("listActions.loginRequired")}</span>
       </p>
     );
   }
@@ -214,13 +221,13 @@ export function DetailListAction({ media }: { media: Media }) {
     <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
       <EditEntryButton
         target={{ media, entry }}
-        label={entry ? "✓ Nella mia lista" : "Aggiungi alla lista"}
+        label={entry ? t("listActions.inList") : t("listActions.add")}
         className="button button-primary"
       />
       {entry && (
         <span className="text-small text-ink-muted tabular-nums">
-          {entry.status && `${listStatusLabel[entry.status]} · `}
-          {entrySummary(entry)}
+          {entry.status && `${listStatusLabel(t, entry.status)} · `}
+          {entrySummary(i18n, entry)}
         </span>
       )}
     </p>

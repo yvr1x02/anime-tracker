@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
+import { Link, useLocalePath } from "@/i18n/link";
 import { flushSync } from "react-dom";
 import { AnimeCard } from "@/components/anime-card";
 import { AniListError } from "@/lib/anilist/client";
@@ -10,10 +11,10 @@ import { useViewer } from "@/lib/auth/use-viewer";
 import { animeTitle } from "@/lib/anime-labels";
 import { cardGrid } from "@/lib/card-grid";
 import { useDemoList, useMyList } from "@/lib/my-list";
-import { TIME_OPTIONS, type TimeOption, tonightCandidates, tonightPages } from "@/lib/tonight";
+import { TIME_OPTIONS, type TimeOption, timeLabel, tonightCandidates, tonightPages } from "@/lib/tonight";
 import { useNow } from "@/lib/use-now";
 
-const proposals = (n: number) => (n === 1 ? "1 proposta" : `${n} proposte`);
+type T = ReturnType<typeof useTranslations>;
 
 /**
  * "Cosa guardo stasera?" (SPEC): pick how much time there is, get up to 3 suggestions from the list with
@@ -21,6 +22,8 @@ const proposals = (n: number) => (n === 1 ? "1 proposta" : `${n} proposte`);
  * without login, the demo profile's list, asked for only once a time is picked.
  */
 export function TonightPicker() {
+  const t = useTranslations();
+  const homeLogin = `/accesso?da=${encodeURIComponent(useLocalePath()("/"))}`;
   const viewer = useViewer();
   const loggedIn = viewer === undefined ? undefined : viewer !== null;
   const [time, setTime] = useState<TimeOption | null>(null);
@@ -53,6 +56,8 @@ export function TonightPicker() {
   const view =
     time && loggedIn !== undefined
       ? resultsView({
+          t,
+          homeLogin,
           time,
           page,
           restarted,
@@ -70,9 +75,9 @@ export function TonightPicker() {
       {/* Question and times share a line from 1024px: the season's first row must stay within 800px. */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <h2 id="stasera" className="text-h2">
-          Cosa guardo stasera?
+          {t("tonight.heading")}
         </h2>
-        <div role="group" aria-label="Quanto tempo hai?" className="filter-row min-w-0 lg:mx-0 lg:px-0">
+        <div role="group" aria-label={t("tonight.howMuchTime")} className="filter-row min-w-0 lg:mx-0 lg:px-0">
           {TIME_OPTIONS.map((option) => (
             <button
               key={option.minutes}
@@ -81,7 +86,7 @@ export function TonightPicker() {
               onClick={() => choose(option)}
               className="button shrink-0 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-accent"
             >
-              {option.label}
+              {timeLabel(t, option)}
             </button>
           ))}
         </div>
@@ -107,6 +112,8 @@ type Source =
  * sentence), and what is shown before and after it.
  */
 function resultsView({
+  t,
+  homeLogin,
   time,
   page,
   restarted,
@@ -117,6 +124,8 @@ function resultsView({
   now,
   source,
 }: {
+  t: T;
+  homeLogin: string;
   time: TimeOption;
   page: number;
   restarted: boolean;
@@ -128,56 +137,52 @@ function resultsView({
   source: Source;
 }): { status: string; statusClass: string; extra?: ReactNode; before?: ReactNode; content?: ReactNode } {
   const { query } = source;
-  const login = (text: string) => (
-    <Link href="/accesso?da=%2F" className="text-cyan underline underline-offset-2">
-      {text}
+  const login = (chunks: ReactNode) => (
+    <Link href={homeLogin} className="text-cyan underline underline-offset-2">
+      {chunks}
     </Link>
   );
   const message = (status: string, extra?: ReactNode) => ({ status, statusClass: "mt-4", extra });
 
   if (query.error instanceof NotLoggedInError) {
-    return message("La sessione con AniList è scaduta.", <>{login("Accedi di nuovo")} per avere proposte dalla tua lista.</>);
+    return message(t("tonight.expired"), t.rich("tonight.loginForProposals", { login }));
   }
   if (source.kind === "demo" && query.error instanceof AniListError && query.error.status === 404) {
-    return message(
-      "La lista dimostrativa non è disponibile in questo momento.",
-      <>{login("Accedi con AniList")} per avere proposte dalla tua lista.</>,
-    );
+    return message(t("tonight.demoUnavailable"), t.rich("tonight.loginWithAniList", { login }));
   }
   if (query.isError) {
-    const status = "Non riesco a raggiungere AniList in questo momento. Riprova tra qualche minuto.";
+    const status = t("errors.unreachable");
     return {
       status,
       statusClass: "mt-4",
       content: (
         <button type="button" onClick={() => query.refetch()} className="button mt-3">
-          Riprova
+          {t("common.retry")}
         </button>
       ),
     };
   }
-  if (query.isPending || now === null) return { status: "Cerco le proposte…", statusClass: "mt-4 text-ink-muted" };
+  if (query.isPending || now === null) return { status: t("tonight.searching"), statusClass: "mt-4 text-ink-muted" };
 
   const entries = source.kind === "mine" ? source.query.data! : source.query.data!.entries;
   const demoNotice =
     source.kind === "demo" ? (
       <p className="mt-4 text-small text-ink-muted">
-        Modalità demo: proposte dalla lista pubblica di {source.query.data!.userName} su AniList.{" "}
-        {login("Accedi con AniList")} per usare la tua.
+        {t.rich("tonight.demoNotice", { name: source.query.data!.userName, login })}
       </p>
     ) : null;
   // The status follows the demo notice, or the times when there is none.
   const afterNotice = demoNotice ? "mt-3" : "mt-4";
-  const candidates = tonightCandidates(entries, time, now);
+  const candidates = tonightCandidates(t, entries, time, now);
   const pages = tonightPages(candidates);
-  const timeText = time.minutes === 180 ? "la serata intera" : time.label;
+  const forTime = t(`tonight.forTime.m${time.minutes}`);
 
   if (pages.length === 0) {
     const next = TIME_OPTIONS[TIME_OPTIONS.indexOf(time) + 1];
     const status =
       entries.length === 0
-        ? "La lista è vuota: aggiungi qualcosa dalla Ricerca o dagli anime della stagione."
-        : `Niente nella lista sta in ${time.minutes === 180 ? "una serata" : time.label}.`;
+        ? t("tonight.emptyList")
+        : t(`tonight.nothingFits.m${time.minutes}`);
     return {
       status,
       statusClass: afterNotice,
@@ -186,11 +191,11 @@ function resultsView({
         <p className="mt-3 flex flex-wrap items-center gap-3">
           {entries.length > 0 && next && (
             <button type="button" onClick={() => choose(next)} className="button">
-              Prova con {next.minutes === 180 ? "la serata intera" : next.label}
+              {t(`tonight.tryWith.m${next.minutes}`)}
             </button>
           )}
           <Link href="/ricerca" className="text-cyan underline underline-offset-2">
-            Cerca un anime
+            {t("tonight.searchAnime")}
           </Link>
         </p>
       ),
@@ -207,7 +212,7 @@ function resultsView({
 
   if (lucky) {
     return {
-      status: `Pescato a caso per ${timeText}: ${animeTitle(lucky.entry.media.title)}`,
+      status: t("tonight.picked", { forTime, title: animeTitle(lucky.entry.media.title, t) }),
       statusClass: `${afterNotice} text-small text-ink-muted`,
       before: demoNotice,
       content: (
@@ -223,11 +228,11 @@ function resultsView({
           <p className="mt-4 flex flex-wrap gap-3">
             {candidates.length > 1 && (
               <button id="stasera-pesca-ancora" type="button" onClick={pickAtRandom} className="button">
-                Pesca ancora
+                {t("tonight.pickAgain")}
               </button>
             )}
             <button type="button" onClick={() => pick(null)} className="button">
-              Torna alle proposte
+              {t("tonight.backToProposals")}
             </button>
           </p>
         </div>
@@ -238,9 +243,7 @@ function resultsView({
   const shown = Math.min(page, pages.length - 1);
   const current = pages[shown];
   const last = shown >= pages.length - 1;
-  const more = current.length === 1 ? "Un'altra proposta" : `Altre ${current.length} proposte`;
-  const again = current.length === 1 ? "Di nuovo la prima proposta" : `Di nuovo le prime ${current.length} proposte`;
-  const status = `${shown > 0 ? more : restarted ? again : proposals(current.length)} per ${timeText}`;
+  const status = t(shown > 0 ? "tonight.more" : restarted ? "tonight.again" : "tonight.proposals", { count: current.length, forTime });
 
   return {
     status,
@@ -263,12 +266,12 @@ function resultsView({
         <p className="mt-4 flex flex-wrap gap-3">
           {pages.length > 1 && (
             <button type="button" onClick={() => (last ? goTo(0, true) : goTo(shown + 1))} className="button">
-              {last ? "Ricomincia dalle prime" : "Altre proposte"}
+              {last ? t("tonight.restart") : t("tonight.moreButton")}
             </button>
           )}
           {candidates.length > 1 && (
             <button id="stasera-pesca" type="button" onClick={pickAtRandom} className="button">
-              Pesca a caso
+              {t("tonight.pick")}
             </button>
           )}
         </p>

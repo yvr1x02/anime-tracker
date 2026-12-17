@@ -184,7 +184,7 @@ test.describe("Studio e doppiatori (M11)", () => {
 
     await expect(roles).toHaveCount(1);
     await expect(roles.first()).toContainText("Hoshi no Kioku");
-    await expect(roles.first()).toContainText("Voce di Aoi Hoshino, Aoi bambina");
+    await expect(roles.first()).toContainText("Voce di Aoi Hoshino e Aoi bambina");
     await expect(page.getByText("Segreta")).toHaveCount(0);
     await expect(page.getByText("Nel manga")).toHaveCount(0);
   });

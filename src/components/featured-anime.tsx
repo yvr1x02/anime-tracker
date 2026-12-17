@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { type AnimeCardData } from "@/components/anime-card";
 import { CoverImage } from "@/components/cover-image";
 import { CardCover, CardLink } from "@/components/cover-transition";
@@ -12,10 +13,11 @@ import { coverTintProps } from "@/lib/cover-tint";
  * browser knows, grows the block downwards and moves nothing (CLS).
  */
 export function FeaturedAnime({ anime }: { anime: AnimeCardData }) {
-  const title = animeTitle(anime.title);
+  const t = useTranslations();
+  const title = animeTitle(anime.title, t);
   const cover = anime.coverImage;
   const tint = coverTintProps(cover?.medium || cover?.large || cover?.extraLarge ? cover.color : null);
-  const facts = [formatSeasonLine(anime.format, null, null), anime.episodes && episodesLabel(anime.episodes)].filter(
+  const facts = [formatSeasonLine(t, anime.format, null, null), anime.episodes && episodesLabel(t, anime.episodes)].filter(
     Boolean,
   );
 
@@ -31,7 +33,7 @@ export function FeaturedAnime({ anime }: { anime: AnimeCardData }) {
         </CardCover>
       </div>
       <div className="min-w-0">
-        <p className="inline-block bg-pink px-2 py-1 text-label font-bold uppercase text-on-accent">N. 1 della stagione</p>
+        <p className="inline-block bg-pink px-2 py-1 text-label font-bold uppercase text-on-accent">{t("featured.badge")}</p>
         <h2 id={`in-evidenza-${anime.id}`} className="mt-2 text-h2 text-balance">
           <CardLink id={anime.id} className="anime-card-link">
             {title}

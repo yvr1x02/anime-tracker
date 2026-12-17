@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { type MouseEvent, useEffect, useLayoutEffect, useRef } from "react";
 
 // True once the visitor has moved between pages of the app, so "back" stays inside it.
@@ -42,6 +43,7 @@ export function NavigationTracker() {
  */
 export function BackLink() {
   const router = useRouter();
+  const t = useTranslations("common");
 
   function goBack(event: MouseEvent<HTMLAnchorElement>) {
     const newTab = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
@@ -56,7 +58,7 @@ export function BackLink() {
       onClick={goBack}
       className="inline-flex min-h-11 items-center gap-1 rounded-control text-small text-cyan underline-offset-2 hover:underline"
     >
-      <span aria-hidden="true">←</span> Torna indietro
+      <span aria-hidden="true">←</span> {t("back")}
     </Link>
   );
 }

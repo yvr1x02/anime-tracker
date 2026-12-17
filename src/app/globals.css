@@ -902,10 +902,16 @@
     box-shadow: 0 0 16px rgb(255 92 138 / 0.8);
   }
 
-  /* Under 360px only the mark: the header's row must fit 320px (WCAG 1.4.10). The link keeps its name. */
-  @media (max-width: 359px) {
-    .site-logo {
-      font-size: 1.25rem;
+  /* Under 420px only the mark: with the language switch the header's row must still fit 320px (WCAG 1.4.10).
+     The name stays for screen readers, so the link keeps it. */
+  @media (max-width: 419px) {
+    .site-logo-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 

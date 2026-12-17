@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/link";
 
 const link = "text-cyan underline underline-offset-2";
 
@@ -7,18 +8,22 @@ const link = "text-cyan underline underline-offset-2";
  * empty. Used where the whole list is empty, not when a filter leaves nothing.
  */
 export function EmptyList({ own }: { own: boolean }) {
-  if (!own) return <>La lista è vuota.</>;
+  const t = useTranslations("emptyList");
+  if (!own) return <>{t("demo")}</>;
   return (
     <>
-      La lista è vuota: aggiungi qualcosa dalla{" "}
-      <Link href="/ricerca" className={link}>
-        Ricerca
-      </Link>{" "}
-      o dagli{" "}
-      <Link href="/" className={link}>
-        anime della stagione
-      </Link>
-      .
+      {t.rich("own", {
+        search: (chunks) => (
+          <Link href="/ricerca" className={link}>
+            {chunks}
+          </Link>
+        ),
+        season: (chunks) => (
+          <Link href="/" className={link}>
+            {chunks}
+          </Link>
+        ),
+      })}
     </>
   );
 }

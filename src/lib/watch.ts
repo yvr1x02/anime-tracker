@@ -15,31 +15,27 @@ export type StreamingLink = {
   id: number;
   url: string;
   site: string;
-  /** In Italian, as the language is written in the interface; null when AniList gives none. */
-  language: string | null;
+  /** One of LANGUAGES, written by the page with watch.language.*; null when AniList gives none or another. */
+  language: (typeof LANGUAGES)[number] | null;
   icon: string | null;
 };
 
-const languageLabel: Record<string, string> = {
-  Italian: "in italiano",
-  English: "in inglese",
-  Japanese: "in giapponese",
-  Spanish: "in spagnolo",
-  French: "in francese",
-  German: "in tedesco",
-  Portuguese: "in portoghese",
-};
+export const LANGUAGES = ["Italian", "English", "Japanese", "Spanish", "French", "German", "Portuguese"] as const;
+const known = (language: string | null) => LANGUAGES.find((item) => item === language) ?? null;
 
 // Only covers from AniList's image host are allowed by the CSP (ADR-0005).
 const ICON_HOST = "https://s4.anilist.co/";
 
 /**
  * Legal streaming sites from AniList: only STREAMING links that are not disabled and have an https address.
- * Italian first, then those with no language, then the rest; within a group AniList's order. One link per site
- * and language: AniList sometimes lists the same page twice.
+ * The page's language first (Italian or English), then those with no language, then the rest; within a group
+ * AniList's order. One link per site and language: AniList sometimes lists the same page twice.
  */
-export function streamingLinks(links: readonly (ExternalLink | null)[] | null | undefined): StreamingLink[] {
-  const rank = (language: string | null) => (language === "Italian" ? 0 : language === null ? 1 : 2);
+export function streamingLinks(
+  links: readonly (ExternalLink | null)[] | null | undefined,
+  preferred: "Italian" | "English" = "Italian",
+): StreamingLink[] {
+  const rank = (language: string | null) => (language === preferred ? 0 : language === null ? 1 : 2);
   const seen = new Set<string>();
   return (links ?? [])
     .filter((link): link is ExternalLink & { url: string } => {
@@ -62,7 +58,7 @@ export function streamingLinks(links: readonly (ExternalLink | null)[] | null | 
       id: link.id,
       url: link.url,
       site: link.site,
-      language: link.language ? (languageLabel[link.language] ?? null) : null,
+      language: known(link.language),
       icon: link.icon?.startsWith(ICON_HOST) ? link.icon : null,
     }));
 }
