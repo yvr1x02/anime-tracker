@@ -10,7 +10,10 @@ import { localePath } from "./paths";
  */
 export function Link({ href, ...props }: Omit<ComponentProps<typeof NextLink>, "href"> & { href: string }) {
   const locale = useLocale() as Locale;
-  return <NextLink href={localePath(locale, href)} {...props} />;
+  // The login page is never prefetched: it only leads on to AniList, and its prefetch, rewritten by the proxy,
+  // could stay open in the browser and keep the page from ever going idle.
+  const prefetch = href.startsWith("/accesso") ? false : undefined;
+  return <NextLink href={localePath(locale, href)} prefetch={prefetch} {...props} />;
 }
 
 /** The same mapping, for router.push and other addresses built in code. */
