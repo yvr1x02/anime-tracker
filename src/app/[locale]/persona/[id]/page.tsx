@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { AnimeCard } from "@/components/anime-card";
 import { BackLink } from "@/components/back-link";
@@ -28,14 +29,20 @@ const getStaff = cache(async (raw: string) => {
   return { staff: data.Staff, name: data.Staff.name.full, fetchedAt };
 });
 
-export async function generateMetadata({ params }: PageProps<"/persona/[id]">): Promise<Metadata> {
-  const { name } = await getStaff((await params).id);
-  return { title: name, description: `I ruoli di ${name} negli anime, dai più recenti, con i dati di AniList.` };
+export async function generateMetadata({ params }: PageProps<"/[locale]/persona/[id]">): Promise<Metadata> {
+  const { locale, id } = await params;
+  const t = await getTranslations({ locale, namespace: "person" });
+  const { name } = await getStaff(id);
+  return { title: name, description: t("description", { name }) };
 }
 
 /** M11: a voice actor and the characters they voice, newest anime first (SPEC, "Studio e doppiatori"). */
-export default async function PersonPage({ params }: PageProps<"/persona/[id]">) {
-  const { staff, name, fetchedAt } = await getStaff((await params).id);
+export default async function PersonPage({ params }: PageProps<"/[locale]/persona/[id]">) {
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("person");
+  const list = new Intl.ListFormat(locale, { type: "conjunction" });
+  const { staff, name, fetchedAt } = await getStaff(id);
   const roles = staffRoles(staff.characterMedia?.edges);
   const image = staff.image?.large?.startsWith(IMAGE_HOST) ? staff.image.large : null;
 
@@ -48,7 +55,7 @@ export default async function PersonPage({ params }: PageProps<"/persona/[id]">)
           <img src={image} alt="" width={160} height={240} className="aspect-[2/3] w-32 border-3 border-ink object-cover sm:w-40" />
         )}
         <div className="min-w-0">
-          <p className="text-label uppercase text-cyan">Doppiaggio</p>
+          <p className="text-label uppercase text-cyan">{t("kicker")}</p>
           <h1 className="mt-2 text-display neon-glow text-balance">{name}</h1>
           {staff.name?.native && (
             <p lang="ja" className="mt-3 text-h3 text-ink-muted">
@@ -59,16 +66,16 @@ export default async function PersonPage({ params }: PageProps<"/persona/[id]">)
       </header>
       <section aria-labelledby="ruoli" className="mt-10">
         <h2 id="ruoli" className="text-h2">
-          Ruoli, dai più recenti
+          {t("heading")}
         </h2>
         {roles.length === 0 ? (
-          <p className="mt-4 text-ink-muted">AniList non ha ruoli in anime per questa persona.</p>
+          <p className="mt-4 text-ink-muted">{t("empty")}</p>
         ) : (
           <ul className={`${cardGrid} mt-6`}>
             {roles.map(({ anime, characters }) => (
               <li key={anime.id}>
                 <AnimeCard anime={anime} action={<ListToggle media={{ ...anime, isAdult: false }} />}>
-                  {characters.length > 0 && <p className="text-small text-cyan">Voce di {characters.join(", ")}</p>}
+                  {characters.length > 0 && <p className="text-small text-cyan">{t("voiceOf", { names: list.format(characters) })}</p>}
                 </AnimeCard>
               </li>
             ))}

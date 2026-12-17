@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/link";
 
 /**
  * "Distribuzione dei voti" of Statistiche (docs/DESIGN.md, "Grafici"), drawn in HTML (ADR-0001): one column
@@ -6,6 +7,7 @@ import Link from "next/link";
  * whoever does not see the chart.
  */
 export function ScoreChart({ counts, href }: { counts: number[]; href: (score: number) => string }) {
+  const t = useTranslations("scoreChart");
   const highest = Math.max(...counts);
 
   const columns = counts.map((count, index) => {
@@ -15,7 +17,7 @@ export function ScoreChart({ counts, href }: { counts: number[]; href: (score: n
       <Link
         key={score}
         href={href(score)}
-        aria-label={`Voto ${score}: ${count} anime, apri La mia lista`}
+        aria-label={t("column", { score, count })}
         className="score-column border-transparent"
       >
         <span className="tabular-nums">{score}</span>{" "}
@@ -34,22 +36,22 @@ export function ScoreChart({ counts, href }: { counts: number[]; href: (score: n
   return (
     <section aria-labelledby="distribuzione-voti" className="max-w-2xl">
       <h2 id="distribuzione-voti" className="text-h2">
-        Distribuzione dei voti
+        {t("heading")}
       </h2>
       <div className="score-chart">{columns}</div>
       <details className="mt-3">
         <summary className="min-h-11 cursor-pointer py-3 text-small text-ink-muted underline underline-offset-2">
-          Dati del grafico in tabella
+          {t("table")}
         </summary>
         <table className="mt-2 text-small tabular-nums">
-          <caption className="sr-only">Distribuzione dei voti</caption>
+          <caption className="sr-only">{t("heading")}</caption>
           <thead>
             <tr>
               <th scope="col" className="pr-6 text-left font-semibold">
-                Voto
+                {t("score")}
               </th>
               <th scope="col" className="text-right font-semibold">
-                Anime
+                {t("anime")}
               </th>
             </tr>
           </thead>

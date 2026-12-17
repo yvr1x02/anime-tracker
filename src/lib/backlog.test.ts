@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { i18nFor } from "@/i18n/testing";
 import type { MediaListStatus, MediaStatus } from "@/gql/graphql";
 import { airedEpisodes, backlogText, continueWatching, episodesBehind } from "./backlog";
 import type { ListEntry } from "./list";
@@ -62,7 +63,7 @@ describe("backlogText", () => {
     [1, "FINISHED", "Ti manca 1 episodio"],
     [1, "CANCELLED", "Ti manca 1 episodio"],
   ] as const)("%s episodes, %s: %s", (behind, status, text) => {
-    expect(backlogText(behind, status)).toBe(text);
+    expect(backlogText(i18nFor("it").t, behind, status)).toBe(text);
   });
 });
 

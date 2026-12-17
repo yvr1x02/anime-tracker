@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { i18nFor } from "@/i18n/testing";
 import type { MediaListStatus } from "@/gql/graphql";
 import { listStats, parseScoreFilter, scoreBar, scoreCounts } from "./stats";
+
+const it_ = i18nFor("it");
 
 type Options = {
   progress?: number | null;
@@ -65,13 +68,13 @@ describe("parseScoreFilter", () => {
 
 describe("listStats", () => {
   it("is all zeros and empty rankings for an empty list", () => {
-    const stats = listStats([]);
+    const stats = listStats([], it_);
     expect(stats.byStatus.map(({ count }) => count)).toEqual([0, 0, 0, 0, 0, 0]);
     expect(stats).toMatchObject({ episodes: 0, minutes: 0, withoutDuration: 0, averageScore: null, genres: [], studios: [] });
   });
 
   it("counts anime per status in the order of the filters", () => {
-    const stats = listStats([entry("COMPLETED"), entry("COMPLETED"), entry("PLANNING"), entry("REPEATING")]);
+    const stats = listStats([entry("COMPLETED"), entry("COMPLETED"), entry("PLANNING"), entry("REPEATING")], it_);
     expect(stats.byStatus).toEqual([
       { status: "CURRENT", count: 0 },
       { status: "PLANNING", count: 1 },
@@ -89,7 +92,7 @@ describe("listStats", () => {
       entry("CURRENT", { progress: 3, duration: null }),
       entry("PLANNING", { progress: 0, duration: null }),
       entry("CURRENT", { progress: null }),
-    ]);
+    ], it_);
     expect(stats.episodes).toBe(16);
     expect(stats.minutes).toBe(12 * 24 + 90);
     expect(stats.withoutDuration).toBe(1);
@@ -101,7 +104,7 @@ describe("listStats", () => {
       entry("COMPLETED", { score: 7.5 }),
       entry("COMPLETED", { score: 0 }),
       entry("COMPLETED", { score: null }),
-    ]);
+    ], it_);
     expect(stats.averageScore).toBe(7.75);
   });
 
@@ -112,7 +115,7 @@ describe("listStats", () => {
       entry("DROPPED", { genres: ["Action"] }),
       entry("PLANNING", { genres: ["Romance", "Romance"] }),
       entry("PAUSED", { genres: null }),
-    ]);
+    ], it_);
     // Ties go by the Italian name: Mistero (Mystery) before Musica (Music). Romance is only in Da vedere.
     expect(stats.genres).toEqual([
       { name: "Action", count: 2 },
@@ -122,7 +125,7 @@ describe("listStats", () => {
     ]);
 
     const many = ["Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Horror", "Mecha", "Music", "Mystery", "Psychological"];
-    expect(listStats([entry("COMPLETED", { genres: many })]).genres).toHaveLength(10);
+    expect(listStats([entry("COMPLETED", { genres: many })], it_).genres).toHaveLength(10);
   });
 
   it("ranks the first 5 animation studios without Da vedere", () => {
@@ -131,7 +134,7 @@ describe("listStats", () => {
       entry("COMPLETED", { studios: ["Madhouse", "MAPPA", "Shueisha*"] }),
       entry("PLANNING", { studios: ["Bones", "Bones", "Bones"] }),
       ...["A-1", "Bones", "CloverWorks", "David Production", "Kyoto Animation"].map((name) => entry("CURRENT", { studios: [name] })),
-    ]);
+    ], it_);
     expect(stats.studios).toEqual([
       { name: "Madhouse", count: 2 },
       { name: "A-1", count: 1 },

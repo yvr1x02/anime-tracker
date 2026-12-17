@@ -4,15 +4,15 @@ import { animeOnly, castRows, staffRoles } from "./people";
 const named = (id: number, full: string | null, medium: string | null = null) => ({ id, name: { full }, image: { medium } });
 
 describe("castRows", () => {
-  it("pairs each character with its first voice actor that has a name, with the role in Italian", () => {
+  it("pairs each character with its first voice actor that has a name, with its role", () => {
     expect(
       castRows([
         { role: "MAIN", node: named(1, "Aoi", "https://s4.anilist.co/file/a.png"), voiceActors: [named(9, " "), named(10, "Hana Sato")] },
         { role: "SUPPORTING", node: named(2, "Ren"), voiceActors: [] },
       ]),
     ).toEqual([
-      { character: { id: 1, name: "Aoi", image: "https://s4.anilist.co/file/a.png" }, role: "Protagonista", voiceActor: { id: 10, name: "Hana Sato", image: null } },
-      { character: { id: 2, name: "Ren", image: null }, role: "Secondario", voiceActor: null },
+      { character: { id: 1, name: "Aoi", image: "https://s4.anilist.co/file/a.png" }, role: "MAIN", voiceActor: { id: 10, name: "Hana Sato", image: null } },
+      { character: { id: 2, name: "Ren", image: null }, role: "SUPPORTING", voiceActor: null },
     ]);
   });
 
@@ -22,7 +22,7 @@ describe("castRows", () => {
       { role: "BACKGROUND", node: named(2, "Mio", "https://evil.example/x.png"), voiceActors: null },
       null,
     ]);
-    expect(rows).toEqual([{ character: { id: 2, name: "Mio", image: null }, role: "Comparsa", voiceActor: null }]);
+    expect(rows).toEqual([{ character: { id: 2, name: "Mio", image: null }, role: "BACKGROUND", voiceActor: null }]);
   });
 
   it("handles a missing list", () => {

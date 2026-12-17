@@ -1,10 +1,10 @@
 // Scores on the decimal 10-point scale (AniList's POINT_10_DECIMAL): 1,0–10,0 with one decimal; 0 means none.
 
-const oneDecimal = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+import { intlLocale, type Locale } from "@/i18n/locales";
 
-/** "8,5", "9,0". */
-export function formatScore(score: number): string {
-  return oneDecimal.format(score);
+/** "8,5", "9,0" in Italian; "8.5" in English. */
+export function formatScore(score: number, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(score);
 }
 
 /** 0 (no score), or 1,0–10,0 with at most one decimal. */

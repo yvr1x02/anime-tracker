@@ -1,7 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, useLocalePath } from "@/i18n/link";
+import { parsePath } from "@/i18n/paths";
 import { type KeyboardEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CoverImage } from "@/components/cover-image";
 import { animeTitle, formatLabel } from "@/lib/anime-labels";
@@ -10,8 +12,6 @@ import { MAX_QUERY_LENGTH, PER_PAGE, searchProblem, useAnimeSearch } from "@/lib
 const noSubscription = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 const MAX_OPTIONS = 8;
-// As on the page: a full page of results means there may be more.
-const countText = (count: number) => (count === PER_PAGE ? `I primi ${PER_PAGE} risultati` : count === 1 ? "1 risultato" : `${count} risultati`);
 
 const lens = (
   <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -28,7 +28,8 @@ const lens = (
 export function SearchButton() {
   // Null until hydrated: the server can't know the system, nor open a dialog.
   const mac = useSyncExternalStore(noSubscription, isMac, () => null);
-  const pathname = usePathname();
+  const t = useTranslations("quickSearch");
+  const pathname = parsePath(usePathname()).internal;
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
@@ -64,7 +65,7 @@ export function SearchButton() {
     <>
       {lens}
       {/* The name is "Cerca" at every width: the text is only hidden visually on phones. */}
-      <span className="sr-only sm:not-sr-only">Cerca</span>
+      <span className="sr-only sm:not-sr-only">{t("button")}</span>
       {mac !== null && (
         <kbd aria-hidden="true" className="hidden rounded-[0.25rem] border border-border-strong px-1.5 text-label sm:inline">
           {mac ? "⌘K" : "Ctrl K"}
@@ -112,10 +113,12 @@ export function SearchButton() {
  */
 function QuickSearch({ close }: { close: () => void }) {
   const router = useRouter();
+  const t = useTranslations();
+  const localize = useLocalePath();
   const [input, setInput] = useState("");
   const state = useAnimeSearch(input);
   const { term, ready, search, loading, results } = state;
-  const problem = searchProblem(state);
+  const problem = searchProblem(t, state);
   const options = (results ?? []).slice(0, MAX_OPTIONS);
   const [activeId, setActiveId] = useState<number | null>(null);
   const active = options.findIndex((anime) => anime.id === activeId);
@@ -126,7 +129,7 @@ function QuickSearch({ close }: { close: () => void }) {
 
   function go(href: string) {
     close();
-    router.push(href);
+    router.push(localize(href));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -148,10 +151,10 @@ function QuickSearch({ close }: { close: () => void }) {
     <div className="flex max-h-full flex-col">
       <div className="flex items-center justify-between gap-4 px-4 pt-4">
         <h2 id="ricerca-rapida-titolo" className="text-h3">
-          Cerca un anime
+          {t("quickSearch.heading")}
         </h2>
         <button type="button" onClick={close} className="button">
-          Chiudi
+          {t("common.close")}
         </button>
       </div>
       <div className="mx-4 mt-3 flex min-h-12 items-center gap-3 rounded-control border border-border-strong bg-bg px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cyan">
@@ -179,12 +182,12 @@ function QuickSearch({ close }: { close: () => void }) {
         />
       </div>
       <p id="ricerca-rapida-aiuto" className="mx-4 mt-2 text-small text-ink-muted">
-        Almeno 3 caratteri, in romaji o in inglese. Frecce per scegliere, Invio per aprire.
+        {t("quickSearch.help")}
       </p>
 
-      <ul id="ricerca-rapida-risultati" role="listbox" aria-label="Risultati" className="mt-3 min-h-0 flex-1 overflow-y-auto px-2">
+      <ul id="ricerca-rapida-risultati" role="listbox" aria-label={t("search.resultsHeading")} className="mt-3 min-h-0 flex-1 overflow-y-auto px-2">
         {options.map((anime, index) => {
-          const title = animeTitle(anime.title);
+          const title = animeTitle(anime.title, t);
           return (
             // Options take no focus (APG): the field keeps it, the mouse picks too.
             <li
@@ -203,7 +206,7 @@ function QuickSearch({ close }: { close: () => void }) {
               <span className="min-w-0">
                 <span className="block truncate font-medium">{title}</span>
                 <span className="block text-small text-ink-muted tabular-nums">
-                  {[anime.format && formatLabel[anime.format], anime.seasonYear].filter(Boolean).join(" · ")}
+                  {[anime.format && formatLabel(t, anime.format), anime.seasonYear].filter(Boolean).join(" · ")}
                 </span>
               </span>
             </li>
@@ -213,18 +216,18 @@ function QuickSearch({ close }: { close: () => void }) {
 
       <div className="border-t border-border px-4 py-3">
         <p role="status" className="text-small text-ink-muted">
-          {loading && !problem && <span className="sr-only">Caricamento…</span>}
+          {loading && !problem && <span className="sr-only">{t("common.loading")}</span>}
           {problem}
-          {!problem && results && results.length > 0 && `${countText(results.length)} per «${term}»`}
+          {!problem && results && results.length > 0 && `${results.length === PER_PAGE ? t("search.firstResults", { count: PER_PAGE }) : t("search.results", { count: results.length })} ${t("search.forTerm", { term })}`}
         </p>
         {ready && search.isError && (
           <button type="button" onClick={() => search.refetch()} className="button mt-2">
-            Riprova
+            {t("common.retry")}
           </button>
         )}
         {results && results.length > 0 && (
           <Link href={`/ricerca?q=${encodeURIComponent(term)}`} onClick={close} className="mt-2 inline-block text-small text-cyan underline underline-offset-2">
-            Tutti i risultati per «{term}»
+            {t("quickSearch.allResults", { term })}
           </Link>
         )}
       </div>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocalePath } from "@/i18n/link";
 import { AniListRateLimitError } from "@/lib/anilist/client";
 import { NotLoggedInError } from "@/lib/auth/errors";
 import type { CardMedia, ListEntry } from "@/lib/list";
@@ -42,25 +43,21 @@ function withChange(target: EditTarget, change: EntryChange): ListEntry {
   return { ...base, ...change, updatedAt: Math.floor(Date.now() / 1000) };
 }
 
-function failureMessage(error: unknown): ReactNode {
+function failureMessage(error: unknown, t: ReturnType<typeof useTranslations>, listPath: string): ReactNode {
   if (error instanceof NotLoggedInError) {
-    return (
-      <>
-        La sessione con AniList è scaduta: la modifica non è stata salvata.{" "}
-        <Link href="/accesso?da=%2Flista" className="text-cyan underline underline-offset-2">
-          Accedi di nuovo
+    return t.rich("editing.expired", {
+      login: (chunks) => (
+        <Link href={`/accesso?da=${encodeURIComponent(listPath)}`} className="text-cyan underline underline-offset-2">
+          {chunks}
         </Link>
-        .
-      </>
-    );
+      ),
+    });
   }
   if (error instanceof AniListRateLimitError) {
     const wait = error.retryAfterSeconds;
-    return `AniList sta ricevendo troppe richieste: la modifica non è stata salvata. Riprova tra ${
-      wait === null ? "qualche minuto" : `${wait} ${wait === 1 ? "secondo" : "secondi"}`
-    }.`;
+    return wait === null ? t("editing.rateLimitedMinutes") : t("editing.rateLimited", { count: wait });
   }
-  return "Non riesco a raggiungere AniList: la modifica non è stata salvata e ho ripristinato il valore precedente.";
+  return t("editing.unreachable");
 }
 
 /**
@@ -69,6 +66,9 @@ function failureMessage(error: unknown): ReactNode {
  */
 export function ListEditingProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient();
+  const t = useTranslations();
+  const listPath = useLocalePath()("/lista");
+  const fail = useCallback((error: unknown) => failureMessage(error, t, listPath), [t, listPath]);
   const [notice, setNotice] = useState<ReactNode>(null);
   const batches = useRef(new Map<number, { before: ListEntry; progress: number; timer: number }>());
 
@@ -92,10 +92,10 @@ export function ListEditingProvider({ children }: { children: ReactNode }) {
         setEntry(target.media.id, saved);
       } catch (error) {
         setEntry(target.media.id, target.entry);
-        setNotice(failureMessage(error));
+        setNotice(fail(error));
       }
     },
-    [setEntry],
+    [setEntry, fail],
   );
 
   const remove = useCallback(
@@ -106,10 +106,10 @@ export function ListEditingProvider({ children }: { children: ReactNode }) {
         await postListChange("/api/list/entry/delete", { id: entry.id });
       } catch (error) {
         setEntry(entry.media.id, entry);
-        setNotice(failureMessage(error));
+        setNotice(fail(error));
       }
     },
-    [setEntry],
+    [setEntry, fail],
   );
 
   const flush = useCallback(
@@ -125,10 +125,10 @@ export function ListEditingProvider({ children }: { children: ReactNode }) {
         setEntry(mediaId, later ? { ...saved, progress: later.progress } : saved);
       } catch (error) {
         setEntry(mediaId, batch.before);
-        setNotice(failureMessage(error));
+        setNotice(fail(error));
       }
     },
-    [setEntry],
+    [setEntry, fail],
   );
 
   const addEpisode = useCallback(
@@ -177,7 +177,7 @@ export function ListEditingProvider({ children }: { children: ReactNode }) {
         >
           <p>{notice}</p>
           <button type="button" onClick={() => setNotice(null)} className="button shrink-0">
-            Chiudi
+            {t("common.close")}
           </button>
         </div>
       )}

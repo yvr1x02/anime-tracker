@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità di `e2e/accessibility.spec.ts` (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge.
 
-**Milestone attiva:** nessuna (M11 completata; M12 parte quando l'utente la chiede)
+**Milestone attiva:** M12 — Lingue e Wrapped
 
 ## M0 — Fondamenta (completata il 2026-11-19)
 
@@ -126,9 +126,12 @@ Ordine del piano: Dove vederlo e trailer, pagine di studi e doppiatori, filtri n
 - **"Stessa premessa" e "Pesca a caso"** (SPEC, "Dettaglio" e "Cosa guardo stasera?"): i tag aggiunti alla query del Dettaglio, una query nuova (`SamePremise`) in cache come il Dettaglio; logica in `src/lib/premise.ts` con test. "Pesca a caso" usa le candidate già calcolate, senza richieste.
 - **Tocco prolungato per aggiungere** (SPEC, "Requisiti trasversali"): `src/components/long-press.tsx` (solo eventi touch, 500 ms, annullato oltre 10 px) e le azioni rapide nel pulsante "+" (`list-actions.tsx`), in un `<dialog>` nativo. Nessuna richiesta in più: salva come il "+".
 
-## M12 — Lingue e Wrapped (in attesa)
+## M12 — Lingue e Wrapped (attiva dal 2026-12-17)
 
-Nel piano del 2026-12-16: interfaccia in italiano e in inglese (solo queste due, decisione del 2026-12-16) e il Wrapped annuale. Si comincia quando l'utente lo chiede, con il piano approvato prima del codice.
+Piano approvato il 2026-12-17, in due pull request.
+
+- **Lingue** (ADR-0006): italiano agli indirizzi di sempre, inglese sotto `/en` con indirizzi inglesi (`/en/my-list`), selettore IT/EN nell'header, nessuna scelta automatica dalla lingua del browser. next-intl, testi in `messages/{it,en}.json` con il test che le chiavi coincidano; date e numeri nella lingua della pagina. Test end-to-end e axe anche sulle pagine inglesi.
+- **Wrapped** (da fare): `/wrapped` e `/en/wrapped`, con la scelta dell'anno, calcolato dalla lista già letta (nessuna richiesta in più, niente salvato), anche in modalità demo; schede in stile storie che rispettano il movimento ridotto; un'immagine di riepilogo generata nel browser, da scaricare o condividere. Contano solo gli anime con la data di fine; la pagina dice quanti non ce l'hanno.
 
 ## Dopo la v1
 

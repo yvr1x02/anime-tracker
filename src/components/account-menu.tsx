@@ -1,7 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { parsePath } from "@/i18n/paths";
 import { useViewer } from "@/lib/auth/use-viewer";
 
 /**
@@ -11,6 +13,8 @@ import { useViewer } from "@/lib/auth/use-viewer";
 export function AccountMenu() {
   const viewer = useViewer();
   const pathname = usePathname();
+  const locale = useLocale();
+  const t = useTranslations("account");
   const search = useSearchParams().toString();
   if (viewer === undefined) return null;
 
@@ -18,10 +22,10 @@ export function AccountMenu() {
     const here = search ? `${pathname}?${search}` : pathname;
     return (
       <Link
-        href={pathname === "/accesso" ? "/accesso" : `/accesso?da=${encodeURIComponent(here)}`}
+        href={parsePath(pathname).internal === "/accesso" ? "/accesso" : `/accesso?da=${encodeURIComponent(here)}`}
         className="flex min-h-11 items-center rounded-control px-2 text-small font-medium whitespace-nowrap text-cyan sm:px-3"
       >
-        Accedi
+        {t("login")}
       </Link>
     );
   }
@@ -31,9 +35,9 @@ export function AccountMenu() {
       {/* Hidden on phones, where the header has room only for the navigation and "Esci". */}
       <span className="hidden max-w-40 truncate text-small text-ink-muted sm:inline">{viewer.name}</span>
       {/* A real form POST: the new page load also empties the in-memory query cache. */}
-      <form method="post" action="/api/auth/logout">
+      <form method="post" action={`/api/auth/logout?lingua=${locale}`}>
         <button type="submit" className="flex min-h-11 min-w-11 items-center justify-center rounded-control px-2 text-small font-medium whitespace-nowrap sm:px-3">
-          Esci
+          {t("logout")}
         </button>
       </form>
     </div>

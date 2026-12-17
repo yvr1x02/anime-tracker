@@ -9,9 +9,9 @@ export type CharacterEdge = {
 } | null;
 
 export type Person = { id: number; name: string; image: string | null };
-export type CastRow = { character: Person; role: string | null; voiceActor: Person | null };
+/** The role is a key: cast.role.MAIN and the others in the messages. */
+export type CastRow = { character: Person; role: "MAIN" | "SUPPORTING" | "BACKGROUND" | null; voiceActor: Person | null };
 
-export const roleLabel = { MAIN: "Protagonista", SUPPORTING: "Secondario", BACKGROUND: "Comparsa" } as const;
 
 // Only images from AniList's host are allowed by the CSP (ADR-0005).
 const IMAGE_HOST = "https://s4.anilist.co/";
@@ -29,7 +29,7 @@ export function castRows(edges: readonly CharacterEdge[] | null | undefined): Ca
     const character = person(edge?.node ?? null);
     if (!character) return [];
     const voiceActor = (edge?.voiceActors ?? []).map(person).find((actor) => actor !== null) ?? null;
-    return [{ character, role: edge?.role ? roleLabel[edge.role] : null, voiceActor }];
+    return [{ character, role: edge?.role ?? null, voiceActor }];
   });
 }
 

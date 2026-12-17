@@ -151,9 +151,9 @@ describe("groupByDay", () => {
 
 describe("labels", () => {
   it("names the day tabs and the chosen day", () => {
-    expect(tabLabel("2026-11-23")).toEqual({ weekday: "lun", day: 23 });
-    expect(tabLabel("2026-12-06")).toEqual({ weekday: "dom", day: 6 });
-    expect(fullDayLabel("2026-11-24")).toBe("martedì 24 novembre");
+    expect(tabLabel("2026-11-23", "it")).toEqual({ weekday: "lun", day: 23 });
+    expect(tabLabel("2026-12-06", "it")).toEqual({ weekday: "dom", day: 6 });
+    expect(fullDayLabel("2026-11-24", "it")).toBe("martedì 24 novembre");
   });
 
   it.each([
@@ -161,6 +161,14 @@ describe("labels", () => {
     ["2026-11-30", "30 novembre – 6 dicembre"],
     ["2026-12-28", "28 dicembre 2026 – 3 gennaio 2027"],
   ])("%s → %s", (monday, text) => {
-    expect(weekRangeLabel(monday)).toBe(text);
+    expect(weekRangeLabel(monday, "it")).toBe(text);
+  });
+});
+
+describe("labels in English", () => {
+  it("names days and weeks the English way", () => {
+    expect(tabLabel("2026-11-23", "en")).toEqual({ weekday: "Mon", day: 23 });
+    expect(fullDayLabel("2026-11-24", "en")).toBe("Tuesday 24 November");
+    expect(weekRangeLabel("2026-11-30", "en")).toBe("30 November – 6 December");
   });
 });

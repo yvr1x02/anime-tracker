@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import type { TrailerVideo } from "@/lib/watch";
 
@@ -11,7 +12,8 @@ export function TrailerPlayer({ video, title }: { video: TrailerVideo; title: st
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const closer = useRef<HTMLButtonElement>(null);
-  const name = `Trailer di ${title}`;
+  const t = useTranslations();
+  const name = t("trailer.name", { title });
 
   if (!open) {
     return (
@@ -27,7 +29,7 @@ export function TrailerPlayer({ video, title }: { video: TrailerVideo; title: st
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="currentColor">
           <path d="M7 5v14l12-7z" />
         </svg>
-        Guarda il trailer
+        {t("trailer.watch")}
       </button>
     );
   }
@@ -54,11 +56,11 @@ export function TrailerPlayer({ video, title }: { video: TrailerVideo; title: st
           }}
           className="button"
         >
-          Chiudi il trailer
+          {t("trailer.close")}
         </button>
         <a href={video.watchUrl} target="_blank" rel="noopener noreferrer" className="text-small text-cyan underline underline-offset-2">
-          Apri su {video.siteName}
-          <span className="sr-only"> (si apre in una nuova scheda)</span>
+          {t("trailer.openOn", { site: video.siteName })}
+          <span className="sr-only"> {t("common.newTab")}</span>
         </a>
       </div>
     </section>

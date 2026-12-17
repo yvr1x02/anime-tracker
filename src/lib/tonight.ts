@@ -1,15 +1,14 @@
 import { airedEpisodes, episodesBehind } from "./backlog";
+import type { Translate } from "@/i18n/translate";
 import type { ListEntry } from "./list";
 
-export type TimeOption = { minutes: number; label: string; fits: string };
+export type TimeOption = { minutes: 30 | 60 | 120 | 180 };
 
 /** The time choices of "Cosa guardo stasera?" (SPEC): the whole evening is 180 minutes. */
-export const TIME_OPTIONS: readonly TimeOption[] = [
-  { minutes: 30, label: "30 minuti", fits: "nei tuoi 30 minuti" },
-  { minutes: 60, label: "1 ora", fits: "nella tua ora" },
-  { minutes: 120, label: "2 ore", fits: "nelle tue 2 ore" },
-  { minutes: 180, label: "Serata intera", fits: "nella tua serata" },
-];
+export const TIME_OPTIONS: readonly TimeOption[] = [{ minutes: 30 }, { minutes: 60 }, { minutes: 120 }, { minutes: 180 }];
+
+/** "30 minuti", "Serata intera": the time's button. */
+export const timeLabel = (t: Translate, time: TimeOption) => t(`tonight.time.m${time.minutes}`);
 
 /**
  * Kinds in priority order (SPEC): 1 finish it tonight, 2 catch up with an airing anime, 3 a finished series
@@ -30,30 +29,26 @@ export type Suggestion = {
 export const PAGE_SIZE = 3;
 
 /** "24 minuti", "1 ora", "1 ora e 12 minuti", "2 ore e 30 minuti". */
-export function formatMinutes(total: number): string {
-  const minutes = (n: number) => (n === 1 ? "1 minuto" : `${n} minuti`);
-  if (total < 60) return minutes(total);
+export function formatMinutes(t: Translate, total: number): string {
   const hours = Math.floor(total / 60);
-  const rest = total % 60;
-  const hoursText = hours === 1 ? "1 ora" : `${hours} ore`;
-  return rest === 0 ? hoursText : `${hoursText} e ${minutes(rest)}`;
+  const minutes = total % 60;
+  if (hours === 0) return t("duration.minutes", { count: minutes });
+  if (minutes === 0) return t("duration.hours", { count: hours });
+  return t("duration.hoursMinutes", { hours, minutes });
 }
-
-const episodesText = (n: number) => (n === 1 ? "1 episodio" : `${n} episodi`);
 
 const DAY_MS = 24 * 3600 * 1000;
 const MONTH_MS = 30.44 * DAY_MS;
 
 /** "È nella tua lista da 5 mesi"; null when AniList gives no date. */
-export function inListSince(createdAt: number | null, nowMs: number): string | null {
+export function inListSince(t: Translate, createdAt: number | null, nowMs: number): string | null {
   if (!createdAt) return null;
   const months = Math.floor((nowMs - createdAt * 1000) / MONTH_MS);
-  if (months < 1) return "È nella tua lista da meno di un mese";
-  return `È nella tua lista da ${months === 1 ? "1 mese" : `${months} mesi`}`;
+  return months < 1 ? t("tonight.sinceLessThanMonth") : t("tonight.since", { count: months });
 }
 
 /** Every candidate for the time given, in the full order: kind, then the kind's own tie-break. */
-export function tonightCandidates(entries: ListEntry[], time: TimeOption, nowMs: number): Suggestion[] {
+export function tonightCandidates(t: Translate, entries: ListEntry[], time: TimeOption, nowMs: number): Suggestion[] {
   const limit = time.minutes;
   const candidates: Suggestion[] = [];
 
@@ -73,35 +68,35 @@ export function tonightCandidates(entries: ListEntry[], time: TimeOption, nowMs:
       const remaining = media.episodes ? media.episodes - progress : null;
       const allOut = remaining !== null && behind === remaining;
       if (allOut && behind <= fit) {
-        const minutes = formatMinutes(behind * duration);
-        push(1, behind, behind === 1 ? `Ti manca 1 episodio: ${minutes}` : `Ti mancano ${behind} episodi: la finisci in ${minutes}`);
+        push(1, behind, t("tonight.reason.finish", { count: behind, time: formatMinutes(t, behind * duration) }));
       } else if (media.status === "RELEASING") {
         const tonight = Math.min(behind, fit);
-        const minutes = formatMinutes(tonight * duration);
+        const minutes = formatMinutes(t, tonight * duration);
         push(
           2,
           tonight,
           tonight === behind
-            ? `Sei indietro di ${episodesText(behind)}: ${minutes}`
-            : `Sei indietro di ${episodesText(behind)}: stasera ${tonight}, ${minutes}`,
+            ? t("tonight.reason.catchUpAll", { count: behind, time: minutes })
+            : t("tonight.reason.catchUpSome", { count: behind, tonight, time: minutes }),
         );
       } else {
         const tonight = Math.min(behind, fit);
-        push(3, tonight, `Ti mancano ${episodesText(behind)}: stasera ${tonight}, ${formatMinutes(tonight * duration)}`);
+        push(3, tonight, t("tonight.reason.leftSome", { count: behind, tonight, time: formatMinutes(t, tonight * duration) }));
       }
     } else if (entry.status === "PLANNING") {
-      const since = inListSince(entry.createdAt, nowMs);
+      const since = inListSince(t, entry.createdAt, nowMs);
       const total = media.episodes;
       if (total && aired === total && total * duration <= limit) {
-        const minutes = formatMinutes(total * duration);
+        const minutes = formatMinutes(t, total * duration);
+        const fits = t(`tonight.fits.m${time.minutes}`);
         const reason =
           total === 1
-            ? `${media.format === "MOVIE" ? "Film" : "Un episodio"} di ${minutes}: sta ${time.fits}`
-            : `${total} episodi in ${minutes}: stanno ${time.fits}`;
+            ? t(media.format === "MOVIE" ? "tonight.reason.movie" : "tonight.reason.oneEpisode", { time: minutes, fits })
+            : t("tonight.reason.allEpisodes", { count: total, time: minutes, fits });
         push(4, total, reason, since);
       } else if (fit > 0) {
         const tonight = Math.min(aired, fit);
-        push(5, tonight, `Comincia: ${episodesText(tonight)} in ${formatMinutes(tonight * duration)}`, since);
+        push(5, tonight, t("tonight.reason.start", { count: tonight, time: formatMinutes(t, tonight * duration) }), since);
       }
     }
   }

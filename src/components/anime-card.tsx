@@ -7,6 +7,7 @@ import { useLongPress } from "@/components/long-press";
 import type { MediaFormat, MediaSeason, MediaStatus } from "@/gql/graphql";
 import { type AiringEpisode, formatCardAiring, toISO, upcomingEpisodes } from "@/lib/airing";
 import { animeTitle, episodesLabel, formatSeasonLine } from "@/lib/anime-labels";
+import { useI18n } from "@/i18n/use-i18n";
 import { cardTilt } from "@/lib/card-tilt";
 import { coverTintProps } from "@/lib/cover-tint";
 import { useNow } from "@/lib/use-now";
@@ -51,8 +52,9 @@ export function AnimeCard({
   transitionScope?: string;
   children?: ReactNode;
 }) {
-  const title = animeTitle(anime.title);
-  const label = formatSeasonLine(anime.format, anime.season, anime.seasonYear);
+  const { t } = useI18n();
+  const title = animeTitle(anime.title, t);
+  const label = formatSeasonLine(t, anime.format, anime.season, anime.seasonYear);
   const cover = anime.coverImage;
   // Without a cover the card has no tint either.
   const tint = coverTintProps(cover?.medium || cover?.large || cover?.extraLarge ? cover.color : null);
@@ -108,7 +110,7 @@ export function AnimeCard({
               {title}
             </CardLink>
           </h3>
-          {anime.episodes ? <p className="text-small text-ink-muted tabular-nums">{episodesLabel(anime.episodes)}</p> : null}
+          {anime.episodes ? <p className="text-small text-ink-muted tabular-nums">{episodesLabel(t, anime.episodes)}</p> : null}
           {children}
         </div>
       </article>
@@ -118,14 +120,15 @@ export function AnimeCard({
 
 /** "Ep. 7 · mer 16:30" or "Ep. 7 · 3 gen" on the cover, in the viewer's time zone; nothing once that episode has aired. */
 function AiringBadge({ next }: { next: AiringEpisode | null }) {
+  const { t, locale } = useI18n();
   const now = useNow();
   const episode = now === null ? undefined : upcomingEpisodes([next], now)[0];
   if (!episode) return null;
 
   return (
     <p className="pointer-events-none absolute bottom-2 left-2 rounded-control bg-bg px-2 py-1 text-small text-cyan tabular-nums">
-      <span className="sr-only">Prossimo episodio: </span>
-      Ep. {episode.episode} · <time dateTime={toISO(episode.airingAt)}>{formatCardAiring(episode.airingAt, now!)}</time>
+      <span className="sr-only">{t("card.nextEpisode")}</span>
+      {t("card.episodeShort", { episode: episode.episode })} · <time dateTime={toISO(episode.airingAt)}>{formatCardAiring(episode.airingAt, now!, locale)}</time>
     </p>
   );
 }

@@ -11,7 +11,9 @@ test.beforeEach(async ({ request }) => {
 // WCAG 2.0, 2.1 and 2.2 at levels A and AA. Every new page gets an entry here.
 const wcagAA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-for (const path of ["/", "/pagina-che-non-esiste", "/anime/1", "/anime/4", "/anime/5", "/studio/10", "/persona/601", "/ricerca", "/accesso", "/accesso?esito=uscito", "/lista", "/lista?voto=8", "/calendario", "/statistiche"]) {
+for (const path of ["/", "/pagina-che-non-esiste", "/anime/1", "/anime/4", "/anime/5", "/studio/10", "/persona/601", "/ricerca", "/accesso", "/accesso?esito=uscito", "/lista", "/lista?voto=8", "/calendario", "/statistiche",
+  // ADR-0006: the English pages, under /en.
+  "/en", "/en/missing-page", "/en/anime/1", "/en/studio/10", "/en/person/601", "/en/search", "/en/login", "/en/my-list", "/en/calendar", "/en/stats"]) {
   test(`no WCAG A/AA violations on ${path}`, async ({ page }) => {
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page }).withTags(wcagAA).analyze();
@@ -79,7 +81,9 @@ test("no WCAG A/AA violations on the Home with Cosa guardo stasera? suggestions"
 test.describe("on a 360px phone", () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
-  for (const path of ["/", "/anime/1", "/ricerca", "/accesso", "/lista", "/calendario", "/statistiche"]) {
+  for (const path of ["/", "/anime/1", "/ricerca", "/accesso", "/lista", "/calendario", "/statistiche",
+  // ADR-0006: the English pages, under /en.
+  "/en", "/en/missing-page", "/en/anime/1", "/en/studio/10", "/en/person/601", "/en/search", "/en/login", "/en/my-list", "/en/calendar", "/en/stats"]) {
     test(`no WCAG A/AA violations on ${path}`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

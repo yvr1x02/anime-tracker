@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { i18nFor } from "@/i18n/testing";
 import { describeFilters, hasFilters, parseFilters, searchAddress, searchVariables } from "./search-filters";
 
 const now = new Date("2026-12-16T12:00:00Z");
@@ -54,6 +55,6 @@ describe("addresses and words", () => {
   });
 
   it("describes the filters in Italian", () => {
-    expect(describeFilters({ genre: "Sci-Fi", format: "MOVIE", status: "RELEASING", year: 2024 })).toBe("Fantascienza · Film · In corso · 2024");
+    expect(describeFilters(i18nFor("it").t, { genre: "Sci-Fi", format: "MOVIE", status: "RELEASING", year: 2024 })).toBe("Fantascienza · Film · In corso · 2024");
   });
 });

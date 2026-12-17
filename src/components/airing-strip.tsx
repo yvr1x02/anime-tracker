@@ -1,7 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@/i18n/link";
+import { intlLocale } from "@/i18n/locales";
+import { useI18n } from "@/i18n/use-i18n";
 import { toISO } from "@/lib/airing";
 import type { SoonEpisode } from "@/lib/calendar";
 import { useNow } from "@/lib/use-now";
@@ -10,7 +12,6 @@ const MAX_ITEMS = 12;
 const SPAN_SECONDS = 24 * 3600;
 // docs/DESIGN.md, "Striscia": a constant speed, so the loop lasts as long as its content is wide.
 const PIXELS_PER_SECOND = 40;
-const when = new Intl.DateTimeFormat("it-IT", { weekday: "short", hour: "2-digit", minute: "2-digit" });
 
 /**
  * "In onda ora" under the Home's header (SPEC, "Home"; docs/DESIGN.md, "Striscia"): the next 24 hours in the
@@ -18,6 +19,7 @@ const when = new Intl.DateTimeFormat("it-IT", { weekday: "short", hour: "2-digit
  * (WCAG 2.2.2); with reduced motion it stands still and scrolls by hand. Not shown when nothing airs.
  */
 export function AiringStrip({ episodes }: { episodes: SoonEpisode[] }) {
+  const { t, locale } = useI18n();
   const now = useNow();
   const track = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
@@ -37,12 +39,13 @@ export function AiringStrip({ episodes }: { episodes: SoonEpisode[] }) {
   if (now === null && episodes.length > 0) return <div aria-hidden="true" className="airing-strip" />;
   if (soon.length === 0) return null;
 
+  const when = new Intl.DateTimeFormat(intlLocale[locale], { weekday: "short", hour: "2-digit", minute: "2-digit" });
   const items = soon.map(({ id, episode, airingAt, media }) => (
     <li key={id}>
       <Link href={`/anime/${media.id}`} className="airing-item">
         <span className="airing-item-title">{media.title}</span>{" "}
         <span className="tabular-nums">
-          · Ep. {episode} · <time dateTime={toISO(airingAt)}>{when.format(airingAt * 1000)}</time>
+          · {t("card.episodeShort", { episode })} · <time dateTime={toISO(airingAt)}>{when.format(airingAt * 1000)}</time>
         </span>
       </Link>
     </li>
@@ -52,7 +55,7 @@ export function AiringStrip({ episodes }: { episodes: SoonEpisode[] }) {
     <section aria-labelledby="in-onda" className="airing-strip" data-paused={paused || undefined}>
       <h2 id="in-onda" className="airing-strip-label">
         <span aria-hidden="true" className="size-2 rounded-full bg-on-accent" />
-        In onda ora
+        {t("strip.heading")}
       </h2>
       <div className="airing-strip-viewport">
         <div ref={track} className="airing-strip-track">
@@ -64,7 +67,7 @@ export function AiringStrip({ episodes }: { episodes: SoonEpisode[] }) {
         </div>
       </div>
       <button type="button" onClick={() => setPaused(!paused)} className="airing-strip-pause button shrink-0">
-        {paused ? "Riprendi" : "Pausa"}
+        {paused ? t("strip.resume") : t("strip.pause")}
       </button>
     </section>
   );

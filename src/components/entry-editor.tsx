@@ -3,12 +3,13 @@
 import { type FormEvent, useId, useRef, useState } from "react";
 import { type EditTarget, useListEditing } from "@/components/list-editing";
 import type { MediaListStatus } from "@/gql/graphql";
-import { animeTitle, listStatusLabel } from "@/lib/anime-labels";
+import { useI18n } from "@/i18n/use-i18n";
+import { animeTitle, LIST_STATUSES, listStatusLabel } from "@/lib/anime-labels";
 import { MAX_NOTES_LENGTH } from "@/lib/entry-input";
 import type { EntryChange } from "@/lib/list-rules";
 import { formatScore, parseScore } from "@/lib/score";
 
-const statuses = Object.keys(listStatusLabel) as MediaListStatus[];
+const statuses: readonly MediaListStatus[] = LIST_STATUSES;
 const field = "min-h-11 w-full rounded-control border border-border-strong bg-raised px-3 text-ink";
 
 /**
@@ -38,14 +39,15 @@ export function EditEntryButton({
   const opener = useRef<HTMLButtonElement>(null);
   const afterClose = useRef<(() => void) | undefined>(undefined);
   const [open, setOpen] = useState(false);
-  const title = animeTitle(target.media.title);
+  const { t } = useI18n();
+  const title = animeTitle(target.media.title, t);
 
   return (
     <>
       <button
         ref={opener}
         type="button"
-        aria-label={`${label.replace(/^✓ /, "")}: ${title}`}
+        aria-label={t("editor.buttonLabel", { label: label.replace(/^✓ /, ""), title })}
         onClick={() => {
           setOpen(true);
           // Open after React has rendered the form inside.
@@ -92,12 +94,13 @@ function EditorForm({
   /** Closes the dialog; the outcome is said first, so focus can be placed after closing. */
   close: (outcome: EditOutcome) => void;
 }) {
+  const { t, locale } = useI18n();
   const { save, remove } = useListEditing();
   const { entry, media } = target;
   const ids = useId();
   const [status, setStatus] = useState<MediaListStatus>(entry?.status ?? "PLANNING");
   const [progress, setProgress] = useState(String(entry?.progress ?? 0));
-  const [score, setScore] = useState(entry?.score ? formatScore(entry.score) : "");
+  const [score, setScore] = useState(entry?.score ? formatScore(entry.score, locale) : "");
   const [scoreInvalid, setScoreInvalid] = useState(false);
   const [notes, setNotes] = useState(entry?.notes ?? "");
   const [confirming, setConfirming] = useState(false);
@@ -126,22 +129,22 @@ function EditorForm({
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <h2 id={`${media.id}-editor-title`} className="text-h3">
-        {entry ? `Modifica «${title}»` : `Aggiungi «${title}» alla lista`}
+        {entry ? t("editor.editTitle", { title }) : t("editor.addTitle", { title })}
       </h2>
 
       <label className="flex flex-col gap-1 text-small font-medium">
-        Stato
+        {t("editor.status")}
         <select value={status} onChange={(event) => setStatus(event.target.value as MediaListStatus)} className={field}>
           {statuses.map((value) => (
             <option key={value} value={value}>
-              {listStatusLabel[value]}
+              {listStatusLabel(t, value)}
             </option>
           ))}
         </select>
       </label>
 
       <label className="flex flex-col gap-1 text-small font-medium">
-        {media.episodes ? `Episodi visti (su ${media.episodes})` : "Episodi visti"}
+        {media.episodes ? t("editor.episodesOf", { total: media.episodes }) : t("editor.episodes")}
         <input
           type="number"
           inputMode="numeric"
@@ -155,13 +158,13 @@ function EditorForm({
         />
         {completing ? (
           <span id={`${ids}-completed`} className="font-normal text-ink-muted">
-            Con «Completato» diventano {media.episodes}.
+            {t("editor.completedBecomes", { total: media.episodes ?? 0 })}
           </span>
         ) : null}
       </label>
 
       <label className="flex flex-col gap-1 text-small font-medium">
-        Voto
+        {t("editor.score")}
         <input
           type="text"
           inputMode="decimal"
@@ -176,14 +179,12 @@ function EditorForm({
           className={`${field} tabular-nums ${scoreInvalid ? "border-danger" : ""}`}
         />
         <span id={`${ids}-score-help`} className={`font-normal ${scoreInvalid ? "text-danger" : "text-ink-muted"}`}>
-          {scoreInvalid
-            ? "Voto non valido: scrivi un numero da 1,0 a 10,0, con al massimo un decimale, oppure lascia vuoto."
-            : "Da 1,0 a 10,0, con un decimale (per esempio 8,5). Vuoto: nessun voto."}
+          {scoreInvalid ? t("editor.scoreInvalid") : t("editor.scoreHelp")}
         </span>
       </label>
 
       <label className="flex flex-col gap-1 text-small font-medium">
-        Note
+        {t("editor.notes")}
         <textarea
           value={notes}
           maxLength={MAX_NOTES_LENGTH}
@@ -196,7 +197,7 @@ function EditorForm({
       {confirming && entry ? (
         <div className="flex flex-col gap-3 rounded-panel border border-danger px-4 py-3">
           <p ref={confirmText} tabIndex={-1}>
-            Eliminare «{title}» dalla lista su AniList? Non si può annullare.
+            {t("editor.confirmDelete", { title })}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -207,20 +208,20 @@ function EditorForm({
               }}
               className="button border-danger text-danger"
             >
-              Elimina
+              {t("editor.delete")}
             </button>
             <button type="button" onClick={() => setConfirming(false)} className="button">
-              Non eliminare
+              {t("editor.keep")}
             </button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" className="button button-primary">
-            Salva
+            {t("editor.save")}
           </button>
           <button type="button" onClick={() => close(null)} className="button">
-            Annulla
+            {t("editor.cancel")}
           </button>
           {entry && (
             <button
@@ -231,7 +232,7 @@ function EditorForm({
               }}
               className="button ml-auto text-danger"
             >
-              Elimina dalla lista
+              {t("editor.deleteFromList")}
             </button>
           )}
         </div>

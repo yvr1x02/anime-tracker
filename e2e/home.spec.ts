@@ -1,4 +1,5 @@
 import { type APIRequestContext, type Page, expect, test } from "@playwright/test";
+import { i18nFor } from "../src/i18n/testing";
 import { seasonLabel } from "../src/lib/anime-labels";
 import { currentSeason } from "../src/lib/season";
 import { FAKE_ANILIST } from "./session";
@@ -14,7 +15,7 @@ test("the Home shows the current season, most popular first", async ({ page }) =
   const { season, year } = currentSeason();
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${seasonLabel[season]}${year}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${seasonLabel(i18nFor("it").t, season)}${year}`);
   await expect(page.getByText("Stagione in corso")).toBeVisible();
   // The most popular is featured in the header, with its next episode; the others are in the grid.
   const featured = page.getByRole("article", { name: "Hoshi no Kioku" });

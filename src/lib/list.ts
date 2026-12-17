@@ -1,4 +1,5 @@
 import type { ListEntryFieldsFragment, UserAnimeListQuery } from "@/gql/graphql";
+import type { I18n } from "@/i18n/translate";
 import { formatScore } from "./score";
 
 export type ListEntry = ListEntryFieldsFragment & { media: NonNullable<ListEntryFieldsFragment["media"]> };
@@ -24,12 +25,13 @@ export function listEntries(collection: UserAnimeListQuery["MediaListCollection"
  * "5 visti · voto 8,5" under the card's "12 episodi"; "5 episodi visti" when the card shows no total.
  * The score only when there is one.
  */
-export function entrySummary(entry: Pick<ListEntry, "progress" | "score"> & { media: { episodes: number | null } }) {
-  const progress = entry.progress ?? 0;
-  const seen = entry.media.episodes
-    ? `${progress} ${progress === 1 ? "visto" : "visti"}`
-    : `${progress} ${progress === 1 ? "episodio visto" : "episodi visti"}`;
-  return entry.score ? `${seen} · voto ${formatScore(entry.score)}` : seen;
+export function entrySummary(
+  { t, locale }: I18n,
+  entry: Pick<ListEntry, "progress" | "score"> & { media: { episodes: number | null } },
+) {
+  const count = entry.progress ?? 0;
+  const seen = t(entry.media.episodes ? "entry.seen" : "entry.seenEpisodes", { count });
+  return entry.score ? `${seen} · ${t("entry.score", { score: formatScore(entry.score, locale) })}` : seen;
 }
 
 /** SPEC, "Calendario": the statuses that make an anime part of "la mia lista" for the calendar's filter. */

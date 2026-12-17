@@ -1,5 +1,7 @@
 import type { MediaListStatus } from "@/gql/graphql";
-import { genreLabel, listStatusLabel } from "./anime-labels";
+import { intlLocale } from "@/i18n/locales";
+import type { I18n } from "@/i18n/translate";
+import { genreLabel, LIST_STATUSES } from "./anime-labels";
 import type { ListEntry } from "./list";
 
 type StatsEntry = Pick<ListEntry, "status" | "progress" | "score"> & {
@@ -41,10 +43,8 @@ export function parseScoreFilter(value: string | string[] | null | undefined): n
   return typeof value === "string" && /^(10|[1-9])$/.test(value) ? Number(value) : null;
 }
 
-const collator = new Intl.Collator("it-IT");
-
 /** The first `limit` names by count, ties in alphabetical order of what the page shows. */
-function top(names: Iterable<string>, limit: number, label = (name: string) => name): Ranked[] {
+function top(collator: Intl.Collator, names: Iterable<string>, limit: number, label = (name: string) => name): Ranked[] {
   const counts = new Map<string, number>();
   for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
   return [...counts]
@@ -54,8 +54,9 @@ function top(names: Iterable<string>, limit: number, label = (name: string) => n
 }
 
 /** The Statistiche page, from the list already read (SPEC). */
-export function listStats(entries: readonly StatsEntry[]): ListStats {
-  const statuses = Object.keys(listStatusLabel) as MediaListStatus[];
+export function listStats(entries: readonly StatsEntry[], { t, locale }: I18n): ListStats {
+  const statuses: MediaListStatus[] = [...LIST_STATUSES];
+  const collator = new Intl.Collator(intlLocale[locale]);
   // "Most watched" counts every entry but Da vedere: an anime never started was not watched (SPEC).
   const watched = entries.filter((entry) => entry.status !== "PLANNING");
   const scored = entries.map((entry) => entry.score ?? 0).filter((score) => score > 0);
@@ -80,12 +81,14 @@ export function listStats(entries: readonly StatsEntry[]): ListStats {
     scores: scoreCounts(entries),
     // AniList's genre names: the page shows genreLabel, and genreLang for the ones without a translation.
     genres: top(
+      collator,
       watched.flatMap((entry) => (entry.media.genres ?? []).filter((genre) => genre !== null)),
       10,
-      genreLabel,
+      (genre) => genreLabel(t, genre),
     ),
     // Animation studios only: in a list AniList's isMain also lets publishers and broadcasters through.
     studios: top(
+      collator,
       watched.flatMap((entry) =>
         (entry.media.studios?.nodes ?? []).flatMap((studio) => (studio?.isAnimationStudio ? [studio.name] : [])),
       ),
