@@ -31,7 +31,7 @@ test("the policy blocks nothing the app uses", async ({ page }) => {
 
 test("the app can be installed on a phone", async ({ page, request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
-  expect(manifest).toMatchObject({ name: "Anime Tracker", start_url: "/", display: "standalone" });
+  expect(manifest).toMatchObject({ name: "YuSeen?", start_url: "/", display: "standalone" });
   for (const icon of manifest.icons as { src: string; sizes: string }[]) {
     const response = await request.get(icon.src);
     expect(response.headers()["content-type"], icon.src).toBe("image/png");

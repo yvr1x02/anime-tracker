@@ -10,7 +10,7 @@ I [termini d'uso dell'API di AniList](https://docs.anilist.co/guide/terms-of-use
 
 ADR-0002 prevedeva una lista personale salvata nel browser, con una copia ridotta dei dati di ogni anime: un tracker concorrente, quindi vietato. L'app deve diventare un **client complementare**: la lista vive su AniList e l'app la mostra e la modifica.
 
-I termini non chiedono una formula precisa di attribuzione. Le regole sui nomi valgono solo se il nome contiene "AniList", e "Anime Tracker" non lo contiene.
+I termini non chiedono una formula precisa di attribuzione. Le regole sui nomi valgono solo se il nome contiene "AniList", e "YuSeen" (prima "Anime Tracker") non lo contiene.
 
 Dalla documentazione ufficiale ([autenticazione](https://docs.anilist.co/guide/auth/), [Authorization Code Grant](https://docs.anilist.co/guide/auth/authorization-code), [limiti di richieste](https://docs.anilist.co/guide/rate-limiting)), letta il 2026-11-19:
 
@@ -32,9 +32,9 @@ Verificato nello schema (`schema/anilist.graphql`):
 
 ### 1. Ruolo dell'app
 
-Anime Tracker è un **client non ufficiale e complementare** di AniList. La lista di ogni utente esiste solo sul suo account AniList. L'app non ne conserva copie, né sul server né nel browser, oltre alla cache temporanea delle risposte descritta sotto.
+YuSeen è un **client non ufficiale e complementare** di AniList. La lista di ogni utente esiste solo sul suo account AniList. L'app non ne conserva copie, né sul server né nel browser, oltre alla cache temporanea delle risposte descritta sotto.
 
-Ogni pagina lo dichiara nel footer: "Anime Tracker è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da AniList." con link ad anilist.co. La stessa dichiarazione compare accanto al pulsante di accesso.
+Ogni pagina lo dichiara nel footer: "YuSeen è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da AniList." con link ad anilist.co. La stessa dichiarazione compare accanto al pulsante di accesso.
 
 ### 2. Login: Authorization Code Grant gestito dal server Next.js
 

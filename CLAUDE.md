@@ -1,10 +1,10 @@
-# CLAUDE.md — Anime Tracker
+# CLAUDE.md — YuSeen
 
 Istruzioni specifiche di questo progetto. Le regole generali (collaborazione, approvazioni, standard, workflow) arrivano dal Personal AI Brain caricato a livello utente: qui c'è solo ciò che vale per questo repository.
 
 ## Cos'è il progetto
 
-Client non ufficiale e complementare di AniList per seguire i propri anime, basato sulla sua API GraphQL (ADR-0004). È un **progetto-esercizio per il portfolio**, non un prodotto per utenti reali: conta la qualità dell'esecuzione (codice, UX, accessibilità, documentazione), non il numero di funzioni.
+YuSeen (fino a dicembre 2026 Anime Tracker) è un client non ufficiale e complementare di AniList per seguire i propri anime, basato sulla sua API GraphQL (ADR-0004). È un **progetto-esercizio per il portfolio**, non un prodotto per utenti reali: conta la qualità dell'esecuzione (codice, UX, accessibilità, documentazione), non il numero di funzioni.
 
 Specifica: [docs/SPEC.md](docs/SPEC.md). Piano a milestone: [docs/MILESTONES.md](docs/MILESTONES.md). Decisioni: [docs/adr/](docs/adr/).
 

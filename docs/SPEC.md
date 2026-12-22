@@ -1,4 +1,4 @@
-# SPEC — Anime Tracker v1
+# SPEC — YuSeen v1
 
 **Stato:** approvata
 
@@ -180,7 +180,7 @@ I dati dell'anime che servono a lista e statistiche (titolo, copertina, numero e
 ## Requisiti trasversali
 
 - Interfaccia in italiano e in inglese (M12, ADR-0006): l'italiano agli indirizzi di sempre, l'inglese sotto `/en` con indirizzi inglesi (`/en/my-list`, `/en/calendar`, `/en/stats`, `/en/search`, `/en/login`, `/en/person/[id]`). Il selettore IT/EN nell'header porta alla stessa pagina nell'altra lingua; la lingua del browser non sceglie niente. Date, ore e numeri seguono la lingua.
-- Su ogni pagina, con link ad anilist.co: "Anime Tracker è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da AniList." La stessa dichiarazione compare accanto al pulsante di accesso (ADR-0004).
+- Su ogni pagina, con link ad anilist.co: "YuSeen è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da AniList." La stessa dichiarazione compare accanto al pulsante di accesso (ADR-0004).
 - Rispetto dei limiti dell'API secondo ADR-0003.
 - Accessibilità secondo gli standard del brain.
 - **Tocco prolungato** (M11): sui telefoni e sui tablet, tenere il dito fermo su una card con il pulsante "+" per mezzo secondo apre le sue azioni rapide, senza aprire il Dettaglio né il menu del sistema per i link. Con il login: il titolo, lo stato attuale o "Non è nella tua lista.", un pulsante per ogni stato (scegliere uno stato aggiunge l'anime o lo sposta), "Elimina dalla lista" con la conferma di sempre, "Apri la scheda" e "Chiudi". Senza login: l'accesso con AniList, "Apri la scheda" e "Chiudi". Un dito che si muove (scorrimento) o un tocco breve funzionano come prima; con mouse e tastiera le stesse cose si fanno dal "+" e dal Dettaglio. Il focus torna al "+" della card.
