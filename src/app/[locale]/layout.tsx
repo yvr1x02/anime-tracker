@@ -6,6 +6,7 @@ import { Anton, Space_Grotesk } from "next/font/google";
 import { Link } from "@/i18n/link";
 import { Suspense } from "react";
 import { AccountMenu } from "@/components/account-menu";
+import { LogoMark } from "@/components/logo-mark";
 import { NavigationTracker } from "@/components/back-link";
 import { BackFromDetail } from "@/components/cover-transition";
 import { ListEditingProvider } from "@/components/list-editing";
@@ -35,10 +36,10 @@ const anton = Anton({
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: "meta" });
   return {
-    title: { template: "%s · Anime Tracker", default: "Anime Tracker" },
+    title: { template: "%s · YuSeen?", default: "YuSeen?" },
     description: t("description"),
-    applicationName: "Anime Tracker",
-    appleWebApp: { capable: true, title: "Anime Tracker", statusBarStyle: "black-translucent" },
+    applicationName: "YuSeen?",
+    appleWebApp: { capable: true, title: "YuSeen?", statusBarStyle: "black-translucent" },
     formatDetection: { telephone: false },
   };
 }
@@ -78,10 +79,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
           <header className="site-header sticky top-0 z-40 h-16">
             <div className={`${pageContainer} flex h-full items-center justify-between gap-4`}>
               <Link href="/" className="site-logo flex min-h-11 items-center gap-3 rounded-control whitespace-nowrap">
-                <span aria-hidden="true" className="site-logo-mark">
-                  ア
+                <LogoMark />
+                <span className="site-logo-text">
+                  YuSeen<span className="text-pink">?</span>
                 </span>
-                <span className="site-logo-text">Anime Tracker</span>
               </Link>
               {/* Same order on screen and for the keyboard: navigation, Cerca, account. On phones the items are in BottomNav. */}
               <div className="flex min-w-0 items-center sm:gap-2">

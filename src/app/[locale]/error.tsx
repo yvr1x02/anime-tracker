@@ -10,7 +10,7 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
   return (
     <div className={`${pageContainer} py-12`}>
       {/* Client components can't export metadata; React hoists this into <head>. */}
-      <title>{`${t("error.title")} · Anime Tracker`}</title>
+      <title>{`${t("error.title")} · YuSeen?`}</title>
       <h1 className="text-h1">{t("error.title")}</h1>
       <p className="mt-4 text-ink-muted">{t("error.body")}</p>
       <button type="button" onClick={retry} className="button mt-6">

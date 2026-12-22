@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("detail page shows the anime from AniList", async ({ page }) => {
   await page.goto("/anime/1");
 
-  await expect(page).toHaveTitle("Hoshi no Kioku · Anime Tracker");
+  await expect(page).toHaveTitle("Hoshi no Kioku · YuSeen?");
   await expect(page.getByRole("heading", { level: 1, name: "Hoshi no Kioku" })).toBeVisible();
   await expect(page.getByText("Memory of the Stars")).toBeVisible();
   await expect(page.getByText("TV · Autunno 2026", { exact: true })).toBeVisible();

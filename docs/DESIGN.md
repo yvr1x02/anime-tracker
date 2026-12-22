@@ -5,7 +5,7 @@
 
 Questo documento basta per implementare l'interfaccia. Le verifiche indicate come "nell'anteprima" sono state fatte su un prototipo HTML usato per l'approvazione, che resta fuori dal repository.
 
-Direzione visiva di Anime Tracker: notte viola su cui si accendono pochi colori al neon. L'impatto viene da tipografia grande, copertine in primo piano e un movimento continuo e fluido; la chiarezza viene dalla parsimonia degli accenti e da un movimento che spiega invece di decorare.
+Direzione visiva di YuSeen: notte viola su cui si accendono pochi colori al neon. L'impatto viene da tipografia grande, copertine in primo piano e un movimento continuo e fluido; la chiarezza viene dalla parsimonia degli accenti e da un movimento che spiega invece di decorare.
 
 ## Neon manga (M10, 2026-12-16)
 
@@ -17,7 +17,7 @@ Direzione scelta dall'utente il 2026-12-16 tra tre proposte e un mix, sulla [tel
 - **Retino.** Sul fondo della pagina un retino di puntini `border-strong` al 20% ogni 14px; nella vignetta della stagione un disco di retino rosa che sfuma. Decorativi: il contrasto si misura sul fondo pieno.
 - **Tipografia.** Titoli di pagina e di sezione (`text-display-xl`, `text-display`, `text-h1`, `text-h2`) in **Anton** (Google Fonts con `next/font`, peso 400, `latin` e `latin-ext`), in maiuscolo; il resto resta in Space Grotesk. Nella Home l'anno della stagione è rosa con un bagliore (`.neon-pink`).
 - **Pulsanti.** Bordo 2px; il primario è rosa con ombra piena `ink` e alone; il filtro scelto è `ink` con ombra rosa; premere sposta il pulsante sulla propria ombra (2px) invece di rimpicciolirlo.
-- **Header.** Bordo inferiore 3px `ink`, fondo semitrasparente sfocato; il logo è un quadrato rosa con ア (decorativo) e il nome in Anton. La voce attiva ha una barra rosa di 3px con bagliore.
+- **Header.** Bordo inferiore 3px `ink`, fondo semitrasparente sfocato; il logo è un quadrato rosa con ユ ("yu") e un segno play nel suo lato aperto (`src/components/logo-mark.tsx`, decorativo), accanto al nome in Anton con il punto interrogativo rosa. La voce attiva ha una barra rosa di 3px con bagliore.
 - **Striscia "in onda ora".** Una fascia con bordo `ink` e l'etichetta su un blocco `cyan` (testo `on-accent`): 44px di voci più il bordo, 50px in tutto, anche nel segnaposto del server.
 - **Barra in basso** (sotto i 640px, sostituisce il menu a scomparsa di M7): fissa in fondo, 64px più l'area sicura, bordo superiore 3px `ink`, quattro voci (Home, La mia lista, Calendario, Statistiche) con icona e nome; la voce attiva è rosa con una barra in alto. La pagina lascia lo spazio in basso. In alto restano nome, lente e "Accedi"/"Esci".
 - **Calendario.** Giorni con bordo 2px e il bordo superiore di 4px (`cyan` per oggi); il giorno scelto è `ink` con ombra rosa. Le righe degli episodi sono vignette `.panel-soft`.

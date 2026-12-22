@@ -21,7 +21,7 @@ test("login goes through AniList and back to the page it started from", async ({
 
   await expect(page.getByRole("heading", { level: 1, name: "Accedi con AniList" })).toBeVisible();
   // ADR-0004: the unofficial-client statement sits next to the login button.
-  await expect(page.getByText("Anime Tracker è un client non ufficiale per AniList, non affiliato ad AniList.").first()).toBeVisible();
+  await expect(page.getByText("YuSeen è un client non ufficiale per AniList, non affiliato ad AniList.").first()).toBeVisible();
   await page.getByRole("link", { name: "Accedi con AniList" }).click();
 
   await expect(page).toHaveURL("/ricerca?q=hoshi");
@@ -87,7 +87,7 @@ test("a callback without the state saved at the start is refused", async ({ page
 test("a login refused on AniList says so", async ({ page }) => {
   await page.goto("/api/auth/callback?error=access_denied");
 
-  await expect(page.getByRole("status")).toHaveText("Accesso annullato: non hai autorizzato Anime Tracker su AniList.");
+  await expect(page.getByRole("status")).toHaveText("Accesso annullato: non hai autorizzato YuSeen su AniList.");
 });
 
 test("the return path stays inside the app", async ({ page }) => {

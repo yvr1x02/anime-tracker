@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <div className={`${pageContainer} py-12`}>
       {/* React hoists this into <head>, as in error.tsx. */}
-      <title>{`${t("title")} · Anime Tracker`}</title>
+      <title>{`${t("title")} · YuSeen?`}</title>
       <h1 className="text-h1">{t("title")}</h1>
       <p className="mt-4 text-ink-muted">{t("body")}</p>
       <p className="mt-6">

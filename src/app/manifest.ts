@@ -4,8 +4,8 @@ import type { MetadataRoute } from "next";
 // Colors are DESIGN.md's `bg`; icons are drawn from src/app/icon.svg.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Anime Tracker",
-    short_name: "Anime Tracker",
+    name: "YuSeen?",
+    short_name: "YuSeen?",
     description: "I tuoi anime da AniList: stagione, calendario delle uscite e la tua lista.",
     lang: "it",
     start_url: "/",

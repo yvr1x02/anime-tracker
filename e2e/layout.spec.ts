@@ -2,7 +2,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { logIn, resetMyList } from "./session";
 
 const disclaimer =
-  "Anime Tracker è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da AniList.";
+  "YuSeen è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da AniList.";
 
 for (const path of ["/", "/pagina-che-non-esiste"]) {
   test(`footer with the AniList disclaimer on ${path}`, async ({ page }) => {
@@ -22,7 +22,7 @@ test("Italian 404 page", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Pagina non trovata" }),
   ).toBeVisible();
-  await expect(page).toHaveTitle("Pagina non trovata · Anime Tracker");
+  await expect(page).toHaveTitle("Pagina non trovata · YuSeen?");
 });
 
 test("skip link moves keyboard focus past the header", async ({ page }) => {

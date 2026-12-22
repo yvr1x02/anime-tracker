@@ -29,7 +29,7 @@ M12 (piano approvato il 2026-12-17) porta l'interfaccia in due lingue: italiano 
 
 ### Telefono
 
-Con il selettore nell'header, sotto i 420 px resta solo il marchio "ア" senza la scritta, che rimane per i lettori di schermo: la riga deve stare in 320 px (WCAG 1.4.10).
+Con il selettore nell'header, sotto i 420 px resta solo il marchio (ユ) senza la scritta, che rimane per i lettori di schermo: la riga deve stare in 320 px (WCAG 1.4.10).
 
 ## Conseguenze
 

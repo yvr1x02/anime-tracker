@@ -1,4 +1,6 @@
-# Anime Tracker
+# YuSeen?
+
+*"You seen it?"*: l'hai visto? È anche la domanda a cui risponde l'app. Fino a dicembre 2026 si chiamava Anime Tracker.
 
 **Provalo online: [anime-tracker-three.vercel.app](https://anime-tracker-three.vercel.app)**, il modo migliore per vedere l'app. Senza account si usano Home, Ricerca, Dettaglio, Calendario e, in sola lettura, la lista di un profilo dimostrativo; con un account AniList si segue e si modifica la propria lista.
 
@@ -18,8 +20,9 @@ Gli screenshot usano i dati inventati del finto AniList dei test (`npm run scree
 ## Cosa fa
 
 - **Home:** gli anime della stagione in corso, il più popolare in evidenza; la striscia "In onda ora" con gli episodi delle prossime 24 ore; per chi è collegato, "Continua a guardare" (episodi usciti e non ancora visti) e "Cosa guardo stasera?" (2–3 proposte dalla propria lista per il tempo che si ha, ognuna con il motivo).
-- **Ricerca:** una pagina e una ricerca rapida in sovrimpressione (⌘K / Ctrl+K), con i titoli in romaji, in inglese e alcuni titoli italiani.
-- **Dettaglio:** trama, generi, studi, prossimi episodi nel fuso del browser, e la voce della propria lista da aggiungere o modificare. La copertina passa dalla card al Dettaglio con una View Transition e torna nella card con Indietro.
+- **Ricerca:** una pagina e una ricerca rapida in sovrimpressione (⌘K / Ctrl+K), con filtri per genere, formato, stato, anno e ordine, e con i titoli in romaji, in inglese e alcuni titoli italiani.
+- **Dettaglio:** trama, generi, studi, prossimi episodi nel fuso del browser, e la voce della propria lista da aggiungere o modificare. La copertina passa dalla card al Dettaglio con una View Transition e torna nella card con Indietro. Ci sono anche dove vederlo, il trailer, i doppiatori e "Stessa premessa", con gli anime che partono da un'idea simile.
+- **Studi e doppiatori:** una pagina per ognuno, con gli anime a cui hanno lavorato.
 - **La mia lista:** la lista di AniList con i filtri per stato e per voto, "+1" per gli episodi visti, modifica di stato, episodi, voto e note.
 - **Calendario:** la settimana un giorno alla volta, gli orari nel fuso del browser, il filtro "Solo la mia lista".
 - **Statistiche:** episodi e ore guardate, voto medio, anime per stato, distribuzione dei voti, generi e studi più presenti.
@@ -60,9 +63,9 @@ Le variabili d'ambiente sono solo lato server: `ANILIST_CLIENT_ID`, `ANILIST_CLI
 
 - [Specifica](docs/SPEC.md): cosa fa l'app, schermata per schermata.
 - [Design](docs/DESIGN.md): colori, tipografia, componenti, effetti, accessibilità e budget di prestazioni.
-- [Milestone](docs/MILESTONES.md): il piano di lavoro, da M0 a M8, con le decisioni prese lungo la strada.
+- [Milestone](docs/MILESTONES.md): il piano di lavoro, da M0 a M12, con le decisioni prese lungo la strada.
 - Decisioni: [ADR-0001](docs/adr/0001-stack.md) stack, [ADR-0002](docs/adr/0002-lista-nel-browser.md) lista nel browser (sostituito), [ADR-0003](docs/adr/0003-dati-cache-rate-limit.md) richieste, cache e limiti, [ADR-0004](docs/adr/0004-client-anilist-con-login.md) client complementare con login, [ADR-0005](docs/adr/0005-produzione-sicurezza-pwa.md) produzione: sicurezza, PWA e CI.
 
 ---
 
-Anime Tracker è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da [AniList](https://anilist.co). Nessun uso commerciale: niente pubblicità, pagamenti o raccolta di dati degli utenti.
+YuSeen è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da [AniList](https://anilist.co). Nessun uso commerciale: niente pubblicità, pagamenti o raccolta di dati degli utenti.

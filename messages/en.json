@@ -146,7 +146,7 @@
   },
   "layout": {
     "skip": "Skip to content",
-    "footer": "Anime Tracker is an unofficial AniList client, not affiliated with AniList. Data provided by <link>AniList</link>.",
+    "footer": "YuSeen is an unofficial AniList client, not affiliated with AniList. Data provided by <link>AniList</link>.",
     "switchLanguage": "IT, Leggi in italiano"
   },
   "nav": {
@@ -171,14 +171,14 @@
     "title": "Log in",
     "heading": "Log in with AniList",
     "outcome": {
-      "annullato": "Login cancelled: you didn't authorise Anime Tracker on AniList.",
+      "annullato": "Login cancelled: you didn't authorise YuSeen on AniList.",
       "errore": "The login couldn't be completed. Try again in a few minutes.",
       "non-disponibile": "Logging in with AniList isn't active in this version of the site, only on the main site.",
-      "uscito": "You've logged out of Anime Tracker. To revoke access completely, use <revoke>Settings → Apps</revoke> in your AniList account."
+      "uscito": "You've logged out of YuSeen. To revoke access completely, use <revoke>Settings → Apps</revoke> in your AniList account."
     },
-    "unofficial": "Anime Tracker is an unofficial AniList client, not affiliated with AniList.",
-    "listStays": "Your list stays on AniList: Anime Tracker reads and changes it for you, without keeping copies.",
-    "scope": "AniList gives apps access to almost all of your account's data; Anime Tracker only uses it for your list.",
+    "unofficial": "YuSeen is an unofficial AniList client, not affiliated with AniList.",
+    "listStays": "Your list stays on AniList: YuSeen reads and changes it for you, without keeping copies.",
+    "scope": "AniList gives apps access to almost all of your account's data; YuSeen only uses it for your list.",
     "cookie": "The access key stays for 30 days in a cookie in your browser, which the page's JavaScript can't read. Logging out deletes it; to revoke access completely, use <revoke>Settings → Apps</revoke> in your AniList account."
   },
   "home": {
@@ -188,7 +188,7 @@
   },
   "notFound": {
     "title": "Page not found",
-    "body": "This address doesn't match any page of Anime Tracker.",
+    "body": "This address doesn't match any page of YuSeen.",
     "home": "Back to Home"
   },
   "error": {

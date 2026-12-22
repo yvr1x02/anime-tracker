@@ -7,7 +7,7 @@ test("a page AniList can't provide shows the error page", async ({ page }) => {
   const response = await page.goto("/anime/5");
 
   expect(response?.status()).toBe(500);
-  await expect(page).toHaveTitle("Pagina non disponibile · Anime Tracker");
+  await expect(page).toHaveTitle("Pagina non disponibile · YuSeen?");
   await expect(page.getByRole("heading", { level: 1, name: "Pagina non disponibile" })).toBeVisible();
   await expect(page.getByText("Non riesco a caricare i dati da AniList. Riprova tra qualche minuto.")).toBeVisible();
   await expect(page.getByText("Dati forniti da AniList")).toBeVisible();
