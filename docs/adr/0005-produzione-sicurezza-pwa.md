@@ -32,7 +32,7 @@ Dopo la v1 (M0–M8) l'app deve essere pronta per la produzione (richiesta del 2
 
 ### App installabile (PWA)
 
-`src/app/manifest.ts` con nome, colori di DESIGN (`bg`) e icone 192, 512 e 512 *maskable* in `public/icons/`; `src/app/icon.svg` come favicon e `src/app/apple-icon.png` per iPhone. L'icona (play rosa e arco ciano su `bg`) è provvisoria: si rivede con la nuova direzione visiva di M10. Niente service worker: servirebbe solo per l'uso offline, che vorrebbe dire conservare dati di AniList nel browser (vietato da ADR-0004).
+`src/app/manifest.ts` con nome, colori di DESIGN (`bg`) e icone 192, 512 e 512 *maskable* in `public/icons/`; `src/app/icon.svg` come favicon e `src/app/apple-icon.png` per iPhone. L'icona è il marchio dell'app (ユ con il segno play) in una vignetta con ombra ciano, dal 2026-12-22. Niente service worker: servirebbe solo per l'uso offline, che vorrebbe dire conservare dati di AniList nel browser (vietato da ADR-0004).
 
 ### CI
 

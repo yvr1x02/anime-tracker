@@ -45,7 +45,7 @@ test("Back three times in a row while the cover flies: one copy at a time, none 
   await page.goto("/");
   await featured.click();
   await expect(page).toHaveURL("/anime/1");
-  await page.getByRole("banner").getByRole("link", { name: "Anime Tracker" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "YuSeen?" }).click();
   await featured.click();
   await expect(page.getByRole("heading", { level: 1, name: "Hoshi no Kioku" })).toBeFocused();
   await recordBackAnimations(page);

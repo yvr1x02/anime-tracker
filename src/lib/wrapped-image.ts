@@ -9,7 +9,7 @@ export type WrappedImageText = {
   numbers: { value: string; label: string }[];
   /** "Genere preferito: Azione" and similar lines; empty ones are skipped. */
   lines: string[];
-  /** "Anime Tracker · dati di AniList" */
+  /** "YuSeen · dati di AniList" */
   footer: string;
 };
 

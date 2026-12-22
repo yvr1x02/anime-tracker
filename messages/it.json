@@ -146,7 +146,7 @@
   },
   "layout": {
     "skip": "Vai al contenuto",
-    "footer": "Anime Tracker è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da <link>AniList</link>.",
+    "footer": "YuSeen è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da <link>AniList</link>.",
     "switchLanguage": "EN, Read in English"
   },
   "nav": {
@@ -172,14 +172,14 @@
     "title": "Accesso",
     "heading": "Accedi con AniList",
     "outcome": {
-      "annullato": "Accesso annullato: non hai autorizzato Anime Tracker su AniList.",
+      "annullato": "Accesso annullato: non hai autorizzato YuSeen su AniList.",
       "errore": "Non è stato possibile completare l'accesso. Riprova tra qualche minuto.",
       "non-disponibile": "L'accesso con AniList non è attivo in questa versione del sito, ma solo sul sito principale.",
-      "uscito": "Sei uscito da Anime Tracker. Per revocare del tutto l'accesso, usa <revoke>Impostazioni → Apps</revoke> del tuo account AniList."
+      "uscito": "Sei uscito da YuSeen. Per revocare del tutto l'accesso, usa <revoke>Impostazioni → Apps</revoke> del tuo account AniList."
     },
-    "unofficial": "Anime Tracker è un client non ufficiale per AniList, non affiliato ad AniList.",
-    "listStays": "La tua lista resta su AniList: Anime Tracker la legge e la modifica per te, senza conservarne copie.",
-    "scope": "AniList dà alle applicazioni l'accesso a quasi tutti i dati del tuo account; Anime Tracker lo usa solo per la tua lista.",
+    "unofficial": "YuSeen è un client non ufficiale per AniList, non affiliato ad AniList.",
+    "listStays": "La tua lista resta su AniList: YuSeen la legge e la modifica per te, senza conservarne copie.",
+    "scope": "AniList dà alle applicazioni l'accesso a quasi tutti i dati del tuo account; YuSeen lo usa solo per la tua lista.",
     "cookie": "La chiave d'accesso resta per 30 giorni in un cookie del tuo browser, che il JavaScript della pagina non può leggere. Uscendo si cancella; per revocare del tutto l'accesso, usa <revoke>Impostazioni → Apps</revoke> del tuo account AniList."
   },
   "home": {
@@ -189,7 +189,7 @@
   },
   "notFound": {
     "title": "Pagina non trovata",
-    "body": "L'indirizzo non corrisponde a nessuna pagina di Anime Tracker.",
+    "body": "L'indirizzo non corrisponde a nessuna pagina di YuSeen.",
     "home": "Torna alla Home"
   },
   "error": {
@@ -473,7 +473,7 @@
     "topStudio": "Studio: {studio}",
     "favourite": "Il preferito: {title}",
     "imageTitle": "Il mio {year} in anime",
-    "imageFooter": "Anime Tracker · dati di AniList",
+    "imageFooter": "YuSeen · dati di AniList",
     "download": "Scarica l'immagine",
     "share": "Condividi l'immagine",
     "drawing": "Preparo l'immagine…",

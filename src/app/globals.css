@@ -890,15 +890,10 @@
   }
 
   .site-logo-mark {
-    display: grid;
-    place-items: center;
+    flex: none;
     width: 2.25rem;
     height: 2.25rem;
     background-color: var(--color-pink);
-    color: var(--color-on-accent);
-    font-family: var(--font-sans);
-    font-size: 1.25rem;
-    font-weight: 700;
     box-shadow: 0 0 16px rgb(255 92 138 / 0.8);
   }
 

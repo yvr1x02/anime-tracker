@@ -86,7 +86,7 @@ test("an unknown English address is the English 404 page", async ({ page }) => {
 
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
-  await expect(page).toHaveTitle("Page not found · Anime Tracker");
+  await expect(page).toHaveTitle("Page not found · YuSeen?");
   await page.getByRole("link", { name: "Back to Home" }).click();
   await expect(page).toHaveURL("/en");
 });
@@ -107,5 +107,5 @@ test("login and logout from an English page come back in English", async ({ page
 
   await page.getByRole("banner").getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL("/en/login?esito=uscito");
-  await expect(page.getByText("You've logged out of Anime Tracker.")).toBeVisible();
+  await expect(page.getByText("You've logged out of YuSeen.")).toBeVisible();
 });

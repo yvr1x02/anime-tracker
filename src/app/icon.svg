@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#0E0A1F"/>
-  <circle cx="256" cy="256" r="150" fill="#FF5C8A"/>
-  <path d="M222 186 L330 256 L222 326 Z" fill="#0E0A1F"/>
-  <path d="M84 300 A176 176 0 0 0 428 300" fill="none" stroke="#5CE1E6" stroke-width="22" stroke-linecap="round"/>
+  <rect x="80" y="80" width="400" height="400" fill="#5CE1E6"/>
+  <rect x="44" y="44" width="392" height="392" fill="#FF5C8A" stroke="#F4F0FF" stroke-width="24"/>
+  <!-- ユ (yu) with a play sign inside, as in src/components/logo-mark.tsx. -->
+  <g transform="translate(48 48) scale(12)">
+    <path d="M5 6h18v16h5v4H4v-4h15V10H5z" fill="#0E0A1F"/>
+    <path d="M7 11.5l8.5 4.5L7 20.5z" fill="#F4F0FF"/>
+  </g>
 </svg>

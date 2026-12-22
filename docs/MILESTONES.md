@@ -1,4 +1,4 @@
-# MILESTONES — Anime Tracker v1
+# MILESTONES — YuSeen v1
 
 Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni milestone termina con qualcosa che funziona e si può provare online.
 
@@ -132,6 +132,7 @@ Piano approvato il 2026-12-17, in due pull request.
 
 - **Lingue** (ADR-0006): italiano agli indirizzi di sempre, inglese sotto `/en` con indirizzi inglesi (`/en/my-list`), selettore IT/EN nell'header, nessuna scelta automatica dalla lingua del browser. next-intl, testi in `messages/{it,en}.json` con il test che le chiavi coincidano; date e numeri nella lingua della pagina. Test end-to-end e axe anche sulle pagine inglesi.
 - **Wrapped** (SPEC, "Wrapped"): `/wrapped` e `/en/wrapped`, con la scelta dell'anno, calcolato dalla lista già letta (nessuna richiesta in più, niente salvato), anche in modalità demo; logica in `src/lib/wrapped.ts` con test. Schede in stile storie che rispettano il movimento ridotto; un'immagine di riepilogo disegnata nel browser (`src/lib/wrapped-image.ts`), da scaricare o condividere. Contano solo gli anime con la data di fine; la pagina dice quanti non ce l'hanno.
+- **Nuovo nome: YuSeen?** (chiesto dall'utente il 2026-12-22): "you seen it?", nella stessa famiglia di YuSure?. Nel marchio, nei titoli delle pagine e nel manifest con il punto interrogativo; nelle frasi senza. Logo nuovo, ユ ("yu") con il segno play. Dallo stesso giorno l'indirizzo è `yuseen.vercel.app`, prima `anime-tracker-three.vercel.app`.
 
 ## Dopo la v1
 
