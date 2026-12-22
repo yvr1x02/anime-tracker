@@ -83,7 +83,7 @@ Non c'è un database. Il server non salva niente: il token sta solo nel cookie d
 
 ### 7. Decisioni dell'implementazione (M2, 2026-11-20)
 
-- **Applicazioni AniList:** sviluppo con `http://localhost:3000/api/auth/callback`, produzione con `https://anime-tracker-three.vercel.app/api/auth/callback`. Le applicazioni AniList non si possono cancellare.
+- **Applicazioni AniList:** sviluppo con `http://localhost:3000/api/auth/callback`, produzione con `https://yuseen.vercel.app/api/auth/callback` (fino al 2026-12-22 `https://anime-tracker-three.vercel.app/api/auth/callback`). Le applicazioni AniList non si possono cancellare.
 - **Indirizzi di AniList configurabili, solo per i test:** `ANILIST_OAUTH_URL` (predefinito `https://anilist.co/api/v2/oauth`) si aggiunge ad `ANILIST_API_URL` (predefinito `https://graphql.anilist.co`), così i test e2e usano un finto AniList anche per il login. **Su Vercel, anteprime comprese, sono ammessi solo gli indirizzi veri:** con un altro valore la build si ferma e il server non parte. In locale restano liberi, perché i test usano la build di produzione con il finto AniList.
 - **Nome nell'header:** al login il server legge una volta `Viewer` (id e nome) e lo salva in un secondo cookie, leggibile dal JavaScript, solo per mostrare il nome. Le pagine condivise non leggono i cookie, così restano in cache. Tre condizioni:
   1. non si usa mai per decidere l'accesso: ogni richiesta personale passa dal server, che guarda solo il cookie del token;
