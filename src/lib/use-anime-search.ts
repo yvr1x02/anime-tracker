@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { AniListRateLimitError, requestAniList } from "@/lib/anilist/client";
 import { SearchAnimeQuery } from "@/lib/anilist/queries";
+import type { Translate } from "@/i18n/translate";
 import { describeFilters, hasFilters, type SearchFilters, searchVariables } from "@/lib/search-filters";
 
 export const MAX_QUERY_LENGTH = 100;
@@ -57,19 +58,16 @@ export function useAnimeSearch(input: string, initialTerm = "", filters = NO_FIL
 }
 
 /** What goes wrong or comes back empty, in the words the page and the quick search share; null otherwise. */
-export function searchProblem({ term, filters, ready, search, waitSeconds, loading, results }: ReturnType<typeof useAnimeSearch>) {
-  if (loading && waitSeconds !== null) {
-    return `AniList sta ricevendo troppe richieste. Riprovo tra ${waitSeconds} ${waitSeconds === 1 ? "secondo" : "secondi"}.`;
-  }
-  if (ready && search.isError) return "Non riesco a raggiungere AniList in questo momento. Riprova tra qualche minuto.";
+export function searchProblem(
+  t: Translate,
+  { term, filters, ready, search, waitSeconds, loading, results }: ReturnType<typeof useAnimeSearch>,
+) {
+  if (loading && waitSeconds !== null) return t("search.rateLimited", { count: waitSeconds });
+  if (ready && search.isError) return t("errors.unreachable");
   if (results?.length === 0 && hasFilters(filters)) {
-    const described = describeFilters(filters);
-    return term
-      ? `Nessun risultato per «${term}» con i filtri ${described}. Prova a toglierne qualcuno.`
-      : `Nessun anime con i filtri ${described}. Prova a toglierne qualcuno.`;
+    const filtersText = describeFilters(t, filters);
+    return term ? t("search.noResultsFiltered", { term, filters: filtersText }) : t("search.noAnimeFiltered", { filters: filtersText });
   }
-  if (results?.length === 0) {
-    return `Nessun risultato per «${term}». AniList conosce solo alcuni titoli italiani: prova con il titolo in romaji o in inglese.`;
-  }
+  if (results?.length === 0) return t("search.noResults", { term });
   return null;
 }

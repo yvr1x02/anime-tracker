@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/link";
 import type { CastRow, Person } from "@/lib/people";
 
 /**
@@ -6,12 +7,13 @@ import type { CastRow, Person } from "@/lib/people";
  * to their page. Pictures are decorative: the names are always beside them.
  */
 export function CastList({ rows }: { rows: CastRow[] }) {
+  const t = useTranslations("cast");
   if (rows.length === 0) return null;
 
   return (
     <section aria-labelledby="personaggi">
       <h2 id="personaggi" className="text-h2">
-        Personaggi e doppiatori
+        {t("heading")}
       </h2>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {rows.map(({ character, role, voiceActor }) => (
@@ -19,16 +21,16 @@ export function CastList({ rows }: { rows: CastRow[] }) {
             <Face person={character} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-small font-semibold">{character.name}</p>
-              {role && <p className="text-label text-ink-muted">{role}</p>}
+              {role && <p className="text-label text-ink-muted">{t(`role.${role}`)}</p>}
             </div>
             {voiceActor && (
               <>
                 <div className="min-w-0 flex-1 text-right">
                   <Link href={`/persona/${voiceActor.id}`} className="cast-link text-small font-semibold">
-                    <span className="sr-only">Doppiato da </span>
+                    <span className="sr-only">{t("voicedBy")}</span>
                     {voiceActor.name}
                   </Link>
-                  <p className="text-label text-ink-muted">Doppiaggio</p>
+                  <p className="text-label text-ink-muted">{t("voiceActing")}</p>
                 </div>
                 <Face person={voiceActor} />
               </>

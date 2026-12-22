@@ -1,4 +1,5 @@
 import type { MediaStatus } from "@/gql/graphql";
+import type { Translate } from "@/i18n/translate";
 import type { ListEntry } from "./list";
 
 type Media = {
@@ -27,10 +28,8 @@ export function episodesBehind(entry: { progress: number | null; media: Media },
 }
 
 /** "Sei indietro di 2 episodi" while it airs, "Ti mancano 2 episodi" once it has ended; singular for one. */
-export function backlogText(behind: number, status: MediaStatus | null): string {
-  const episodes = behind === 1 ? "1 episodio" : `${behind} episodi`;
-  if (status === "RELEASING") return `Sei indietro di ${episodes}`;
-  return behind === 1 ? "Ti manca 1 episodio" : `Ti mancano ${episodes}`;
+export function backlogText(t: Translate, behind: number, status: MediaStatus | null): string {
+  return t(status === "RELEASING" ? "backlog.behind" : "backlog.left", { count: behind });
 }
 
 export const MAX_CONTINUE = 6;

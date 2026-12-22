@@ -1,3 +1,4 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AiringStrip } from "@/components/airing-strip";
 import { AnimeCard } from "@/components/anime-card";
 import { ContinueWatching } from "@/components/continue-watching";
@@ -17,7 +18,9 @@ const REVALIDATE_SECONDS = 21_600;
 // One featured and 24 in the grid: four rows of six at 1280px. No further pages, as in the search.
 const SEASON_SIZE = 25;
 
-export default async function Home() {
+export default async function Home({ params }: PageProps<"/[locale]">) {
+  setRequestLocale((await params).locale);
+  const t = await getTranslations();
   const { season, year } = currentSeason();
   const { data } = await requestAniListCached(
     SeasonAnimeQuery,
@@ -39,9 +42,9 @@ export default async function Home() {
         {/* The season's panel (docs/DESIGN.md, "Home"): halftone disc in the corner, the year in neon pink. */}
         <div className="panel overflow-hidden px-6 py-6 sm:px-8">
           <div aria-hidden="true" className="halftone-disc -top-16 -right-16 size-96" />
-          <p className="relative text-label uppercase text-cyan">Stagione in corso</p>
+          <p className="relative text-label uppercase text-cyan">{t("home.currentSeason")}</p>
           <h1 className="neon-glow relative mt-2 text-display-xl">
-            {seasonLabel[season]}
+            {seasonLabel(t, season)}
             <br />
             <span className="neon-pink">{year}</span>
           </h1>
@@ -59,10 +62,10 @@ export default async function Home() {
           the first row below 800px (docs/DESIGN.md); after another grid it separates the two.
         */}
         <h2 id="stagione" className="season-heading text-h2">
-          Gli altri anime della stagione
+          {t("home.otherSeason")}
         </h2>
         {!featured ? (
-          <p className="text-ink-muted">AniList non ha ancora anime per questa stagione.</p>
+          <p className="text-ink-muted">{t("home.emptySeason")}</p>
         ) : (
           <ul className={cardGrid}>
             {others.map((item) => (

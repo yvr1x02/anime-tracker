@@ -7,13 +7,15 @@ import { EmptyList } from "@/components/empty-list";
 import { EditEntryButton, type EditOutcome } from "@/components/entry-editor";
 import { useListEditing } from "@/components/list-editing";
 import type { MediaListStatus } from "@/gql/graphql";
-import { animeTitle, listStatusLabel } from "@/lib/anime-labels";
+import type { I18n } from "@/i18n/translate";
+import { useI18n } from "@/i18n/use-i18n";
+import { animeTitle, LIST_STATUSES, listStatusLabel } from "@/lib/anime-labels";
 import { cardGrid } from "@/lib/card-grid";
 import { type ListEntry, entrySummary } from "@/lib/list";
 import { formatScore } from "@/lib/score";
 import { parseScoreFilter, scoreBar } from "@/lib/stats";
 
-const statuses = Object.keys(listStatusLabel) as MediaListStatus[];
+const statuses: readonly MediaListStatus[] = LIST_STATUSES;
 
 /** Drops ?voto= in place, with no history entry (SPEC, "La mia lista"); useSearchParams follows it. */
 function clearScoreParam() {
@@ -23,20 +25,26 @@ function clearScoreParam() {
 }
 
 /** "Nessun anime con voto 8 in «Completato»." for whichever filters are on. */
-function emptyMessage(status: MediaListStatus | null, score: number | null) {
-  const inStatus = status ? ` in «${listStatusLabel[status]}»` : "";
-  return score ? `Nessun anime con voto ${score}${inStatus}.` : `Nessun anime${inStatus}.`;
+function emptyMessage({ t }: I18n, status: MediaListStatus | null, score: number | null) {
+  const label = status ? listStatusLabel(t, status) : "none";
+  return score ? t("list.emptyScore", { score, status: label }) : t("list.empty", { status: label });
 }
 
 /** Why an entry is no longer shown, from what it is now: removed, another status, another score. */
-function leaveMessage(entries: ListEntry[], before: ListEntry | undefined, filter: MediaListStatus | null, mediaId: number) {
+function leaveMessage(
+  { t, locale }: I18n,
+  entries: ListEntry[],
+  before: ListEntry | undefined,
+  filter: MediaListStatus | null,
+  mediaId: number,
+) {
   const entry = entries.find((item) => item.media.id === mediaId);
-  const title = animeTitle((entry ?? before)?.media.title ?? null);
-  if (!entry) return `${title}: eliminato dalla lista`;
+  const title = animeTitle((entry ?? before)?.media.title ?? null, t);
+  if (!entry) return t("list.removed", { title });
   if (filter && entry.status !== filter) {
-    return `${title}: passato a «${entry.status ? listStatusLabel[entry.status] : "nessuno stato"}»`;
+    return t("list.movedTo", { title, status: entry.status ? listStatusLabel(t, entry.status) : t("list.noStatus") });
   }
-  return entry.score ? `${title}: voto ${formatScore(entry.score)}` : `${title}: voto tolto`;
+  return entry.score ? t("list.scored", { title, score: formatScore(entry.score, locale) }) : t("list.scoreRemoved", { title });
 }
 
 /**
@@ -45,6 +53,8 @@ function leaveMessage(entries: ListEntry[], before: ListEntry | undefined, filte
  * `editable` adds the controls of the logged-in user's own list; the demo stays read only.
  */
 export function AnimeList({ entries, editable = false }: { entries: ListEntry[]; editable?: boolean }) {
+  const i18n = useI18n();
+  const { t } = i18n;
   const [filter, setFilter] = useState<MediaListStatus | null>(null);
   const score = parseScoreFilter(useSearchParams().get("voto"));
   const shown = entries.filter(
@@ -72,7 +82,7 @@ export function AnimeList({ entries, editable = false }: { entries: ListEntry[];
       const id = before.media.id;
       if (ids.includes(id) || !mayLeave.current.has(id)) continue;
       mayLeave.current.delete(id);
-      setAnnouncement(leaveMessage(entries, before, filter, id));
+      setAnnouncement(leaveMessage(i18n, entries, before, filter, id));
       if (!focusedOnRemoval.current.has(id)) continue;
       const next = shownBefore.current.slice(position + 1).find((later) => ids.includes(later.media.id));
       const target = document.getElementById(next ? `lista-${next.media.id}` : "anime-della-lista");
@@ -80,7 +90,7 @@ export function AnimeList({ entries, editable = false }: { entries: ListEntry[];
     }
     focusedOnRemoval.current.clear();
     shownBefore.current = shown;
-  }, [entries, filter, shown]);
+  }, [entries, filter, shown, i18n]);
 
   if (entries.length === 0) {
     // Focusable: where focus goes when the last entry is removed.
@@ -102,7 +112,7 @@ export function AnimeList({ entries, editable = false }: { entries: ListEntry[];
     mayLeave.current.clear();
     clearScoreParam();
     statusFilters.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
-    setAnnouncement("Filtro per voto tolto");
+    setAnnouncement(t("list.scoreFilterRemoved"));
   }
 
 
@@ -110,7 +120,7 @@ export function AnimeList({ entries, editable = false }: { entries: ListEntry[];
     <>
       {/* Only for screen readers, until focus lands on it after the last card shown leaves. */}
       <h2 id="anime-della-lista" tabIndex={-1} className="sr-only text-h2 focus:not-sr-only focus:mt-8 focus:block">
-        Anime della lista
+        {t("list.heading")}
       </h2>
       <p role="status" className="sr-only">
         {announcement}
@@ -118,14 +128,14 @@ export function AnimeList({ entries, editable = false }: { entries: ListEntry[];
       {score && (
         <button
           type="button"
-          aria-label={`Voto ${score}, togli il filtro`}
+          aria-label={t("list.scoreFilterLabel", { score })}
           onClick={clearScoreFilter}
           className="button mt-8 border-ink bg-ink text-on-accent"
         >
-          Voto {score} <span aria-hidden="true">×</span>
+          {t("list.scoreFilter", { score })} <span aria-hidden="true">×</span>
         </button>
       )}
-      <div ref={statusFilters} role="group" aria-label="Filtra per stato" className={`filter-row ${score ? "mt-3" : "mt-8"}`}>
+      <div ref={statusFilters} role="group" aria-label={t("list.filterByStatus")} className={`filter-row ${score ? "mt-3" : "mt-8"}`}>
         {[null, ...statuses].map((status) => (
           <button
             key={status ?? "all"}
@@ -134,13 +144,13 @@ export function AnimeList({ entries, editable = false }: { entries: ListEntry[];
             onClick={() => changeFilter(status)}
             className="button shrink-0 tabular-nums aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-accent"
           >
-            {status ? listStatusLabel[status] : "Tutti"} ({count(status)})
+            {status ? listStatusLabel(t, status) : t("list.all")} ({count(status)})
           </button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <p className="mt-6 text-ink-muted">{emptyMessage(filter, score)}</p>
+        <p className="mt-6 text-ink-muted">{emptyMessage(i18n, filter, score)}</p>
       ) : (
         <ul className={`${cardGrid} mt-6`}>
           {shown.map((entry) => (
@@ -154,8 +164,8 @@ export function AnimeList({ entries, editable = false }: { entries: ListEntry[];
             >
               <AnimeCard anime={entry.media}>
                 <p className="text-small text-ink-muted tabular-nums">
-                  {!filter && entry.status && `${listStatusLabel[entry.status]} · `}
-                  {entrySummary(entry)}
+                  {!filter && entry.status && `${listStatusLabel(t, entry.status)} · `}
+                  {entrySummary(i18n, entry)}
                 </p>
                 {editable && (
                   <EntryControls
@@ -186,6 +196,7 @@ export function EntryControls({
   onAddEpisode?: () => void;
   onEditDone?: (outcome: EditOutcome) => (() => void) | undefined;
 }) {
+  const { t } = useI18n();
   const { addEpisode } = useListEditing();
   const controls = useRef<HTMLDivElement>(null);
   const watching = entry.status === "CURRENT" || entry.status === "REPEATING";
@@ -196,7 +207,7 @@ export function EntryControls({
       {watching && more && (
         <button
           type="button"
-          aria-label={`+1 episodio visto: ${animeTitle(entry.media.title)}`}
+          aria-label={t("list.addEpisode", { title: animeTitle(entry.media.title, t) })}
           onClick={() => {
             // The last episode takes the "+1" away: focus stays in the card, on Modifica, before the caller decides.
             if (entry.media.episodes && (entry.progress ?? 0) + 1 >= entry.media.episodes) {
@@ -210,7 +221,7 @@ export function EntryControls({
           +1
         </button>
       )}
-      <EditEntryButton target={{ media: entry.media, entry }} label="Modifica" onDone={onEditDone} />
+      <EditEntryButton target={{ media: entry.media, entry }} label={t("list.edit")} onDone={onEditDone} />
     </div>
   );
 }

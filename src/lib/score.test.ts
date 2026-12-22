@@ -8,7 +8,7 @@ describe("formatScore", () => {
     [10, "10,0"],
     [1, "1,0"],
   ])("%s → %s", (score, text) => {
-    expect(formatScore(score)).toBe(text);
+    expect(formatScore(score, "it")).toBe(text);
   });
 });
 

@@ -61,7 +61,7 @@ Ricerca degli anime per titolo. Dalle card dei risultati si può aggiungere un a
 
 La scheda di un anime: copertina, titolo, trama, generi, studio, numero e durata degli episodi, stato di messa in onda, prossimo episodio in uscita. Da qui si aggiunge l'anime alla lista e se ne modifica la voce.
 
-- **Trama:** quella di AniList, che è in inglese. Il testo ha `lang="en"` e accanto al titolo della sezione compare "(in inglese, da AniList)". Gli spoiler segnati da AniList non si mostrano.
+- **Trama:** quella di AniList, che è in inglese. Nelle pagine italiane il testo ha `lang="en"` e accanto al titolo della sezione compare "(in inglese, da AniList)"; nelle pagine inglesi né l'uno né l'altra. Gli spoiler segnati da AniList non si mostrano.
 - **Prossimi episodi:** elenco dei prossimi episodi non ancora andati in onda (fino a 4), presi dal palinsesto di AniList, con numero, giorno e ora nel fuso del browser. Se non ci sono episodi in programma, la scheda lo dice.
 - **Dove vederlo** (M11): nella colonna laterale, le piattaforme di streaming legali che AniList elenca (`externalLinks` di tipo `STREAMING`, non disattivati, solo indirizzi https), prima quelle in italiano, poi quelle senza lingua, poi le altre; ogni voce apre il sito in una nuova scheda. AniList non dice in quali paesi un sito ha l'anime: lo dice una nota. Senza piattaforme: "AniList non indica piattaforme di streaming per questo anime."
 - **Trailer** (M11): se AniList ha un trailer su YouTube o Dailymotion, il pulsante "Guarda il trailer" apre il video nella pagina, sopra la trama. Il player si carica solo dopo il clic (YouTube da `youtube-nocookie.com`): prima nessuna richiesta parte verso il sito del video. "Chiudi il trailer" lo toglie e riporta il focus sul pulsante; "Apri su YouTube" porta alla pagina del video.
@@ -179,7 +179,7 @@ I dati dell'anime che servono a lista e statistiche (titolo, copertina, numero e
 
 ## Requisiti trasversali
 
-- Interfaccia in italiano.
+- Interfaccia in italiano e in inglese (M12, ADR-0006): l'italiano agli indirizzi di sempre, l'inglese sotto `/en` con indirizzi inglesi (`/en/my-list`, `/en/calendar`, `/en/stats`, `/en/search`, `/en/login`, `/en/person/[id]`). Il selettore IT/EN nell'header porta alla stessa pagina nell'altra lingua; la lingua del browser non sceglie niente. Date, ore e numeri seguono la lingua.
 - Su ogni pagina, con link ad anilist.co: "Anime Tracker è un client non ufficiale per AniList, non affiliato ad AniList. Dati forniti da AniList." La stessa dichiarazione compare accanto al pulsante di accesso (ADR-0004).
 - Rispetto dei limiti dell'API secondo ADR-0003.
 - Accessibilità secondo gli standard del brain.

@@ -1,9 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
 import { CoverImage } from "@/components/cover-image";
+import { Link, useLocalePath } from "@/i18n/link";
+import { intlLocale } from "@/i18n/locales";
+import { useI18n } from "@/i18n/use-i18n";
 import { DataFreshness } from "@/components/data-freshness";
 import { toISO } from "@/lib/airing";
 import { AniListError } from "@/lib/anilist/client";
@@ -25,9 +28,8 @@ import {
   weekRangeLabel,
 } from "@/lib/week";
 
-const time = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" });
 const weeksBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / (7 * 24 * 3600 * 1000));
-const episodesText = (count: number) => (count === 1 ? "1 episodio" : `${count} episodi`);
+type T = ReturnType<typeof useTranslations>;
 
 /** ?giorno= changes in place: no history entry per day (DESIGN, "Calendario"); useSearchParams follows it. */
 function showDay(date: string) {
@@ -52,6 +54,9 @@ type Props = {
  */
 export function WeekCalendar({ monday, asked, episodes, fetchedAt, maxAgeSeconds }: Props) {
   const router = useRouter();
+  const { t, locale } = useI18n();
+  const localize = useLocalePath();
+  const calendarLogin = `/accesso?da=${encodeURIComponent(localize("/calendario"))}`;
   const askedDay = useSearchParams().get("giorno");
   const now = useNow();
   const viewer = useViewer();
@@ -60,7 +65,7 @@ export function WeekCalendar({ monday, asked, episodes, fetchedAt, maxAgeSeconds
   // The list is read only once the filter is on: the session's own list, or the demo list without login.
   const mine = useMyList(onlyMine && loggedIn === true);
   const demo = useDemoList(onlyMine && loggedIn === false);
-  const filter = onlyMine && loggedIn !== undefined ? listFilter(loggedIn ? mine : demo, loggedIn) : null;
+  const filter = onlyMine && loggedIn !== undefined ? listFilter(t, calendarLogin, loggedIn ? mine : demo, loggedIn) : null;
   const shown = filter?.ids ? episodes.filter((episode) => filter.ids!.has(episode.media.id)) : episodes;
   const thisMonday = now === null ? null : currentMonday(now);
   const today = now === null ? null : localDate(now);
@@ -69,8 +74,8 @@ export function WeekCalendar({ monday, asked, episodes, fetchedAt, maxAgeSeconds
   const misplaced = thisMonday !== null && ((!asked && monday !== thisMonday) || ahead < 0 || ahead > MAX_WEEKS_AHEAD);
 
   useEffect(() => {
-    if (misplaced && today) router.replace(`/calendario?giorno=${today}`);
-  }, [misplaced, today, router]);
+    if (misplaced && today) router.replace(localize(`/calendario?giorno=${today}`));
+  }, [misplaced, today, router, localize]);
 
   const days = groupByDay(shown, monday);
   const chosen = days.find(({ date }) => date === askedDay) ?? days.find(({ date }) => date === today) ?? days[0];
@@ -88,16 +93,16 @@ export function WeekCalendar({ monday, asked, episodes, fetchedAt, maxAgeSeconds
 
   return (
     <>
-      <p className="mt-2 text-h3 text-ink-muted">{weekRangeLabel(monday)}</p>
+      <p className="mt-2 text-h3 text-ink-muted">{weekRangeLabel(monday, locale)}</p>
       <p className="mt-2 min-h-[1.5em] text-small text-ink-muted">
         {now !== null &&
-          `Messa in onda in Giappone, nel fuso del tuo browser (${Intl.DateTimeFormat().resolvedOptions().timeZone}).`}
+          t("calendar.timeZone", { zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}
       </p>
 
-      <div role="group" aria-label="Quali anime" className="filter-row mt-4">
+      <div role="group" aria-label={t("calendar.which")} className="filter-row mt-4">
         {[
-          { mine: false, label: "Tutti" },
-          { mine: true, label: "Solo la mia lista" },
+          { mine: false, label: t("calendar.all") },
+          { mine: true, label: t("calendar.onlyMine") },
         ].map((option) => (
           <button
             key={option.label}
@@ -123,9 +128,9 @@ export function WeekCalendar({ monday, asked, episodes, fetchedAt, maxAgeSeconds
         filter?.shown ? null : <WaitingWeek />
       ) : (
         <>
-          <div role="tablist" aria-label="Giorni della settimana" onKeyDown={onTabKey} className="day-tabs mt-6">
+          <div role="tablist" aria-label={t("calendar.days")} onKeyDown={onTabKey} className="day-tabs mt-6">
             {days.map(({ date, episodes: list }) => {
-              const { weekday, day } = tabLabel(date);
+              const { weekday, day } = tabLabel(date, locale);
               const selected = date === chosen.date;
               return (
                 <button
@@ -147,11 +152,11 @@ export function WeekCalendar({ monday, asked, episodes, fetchedAt, maxAgeSeconds
                     {day}
                   </span>
                   <span aria-hidden="true" className="day-tab-count text-small tabular-nums">
-                    {list.length} ep.
+                    {t("calendar.episodesShort", { count: list.length })}
                   </span>
                   <span className="sr-only">
-                    {fullDayLabel(date)}
-                    {date === today && ", oggi"}, {episodesText(list.length)}
+                    {fullDayLabel(date, locale)}
+                    {date === today && t("calendar.today")}, {t("calendar.episodes", { count: list.length })}
                   </span>
                 </button>
               );
@@ -162,20 +167,20 @@ export function WeekCalendar({ monday, asked, episodes, fetchedAt, maxAgeSeconds
             episodes={chosen.episodes}
             now={now}
             isToday={chosen.date === today}
-            whose={onlyMine ? (loggedIn ? "della tua lista" : "della lista dimostrativa") : null}
+            whose={onlyMine ? (loggedIn ? "yours" : "demo") : null}
           />
         </>
       )}
 
-      <nav aria-label="Settimane" className="mt-8 flex flex-wrap gap-3">
+      <nav aria-label={t("calendar.weeks")} className="mt-8 flex flex-wrap gap-3">
         {ahead > 0 && (
           <Link href="/calendario" className="button inline-flex items-center">
-            Torna a questa settimana
+            {t("calendar.thisWeek")}
           </Link>
         )}
         {ahead < MAX_WEEKS_AHEAD && (
           <Link href={`/calendario?giorno=${addDays(monday, 7)}`} className="button inline-flex items-center">
-            Settimana successiva <span aria-hidden="true">&nbsp;→</span>
+            {t("calendar.nextWeek")} <span aria-hidden="true">&nbsp;→</span>
           </Link>
         )}
       </nav>
@@ -198,16 +203,17 @@ function DayPanel({
   episodes: ScheduledEpisode[];
   now: number;
   isToday: boolean;
-  /** "della tua lista" when the filter is on. */
-  whose: string | null;
+  /** Whose list the filter keeps, when it is on. */
+  whose: "yours" | "demo" | null;
 }) {
+  const { t, locale } = useI18n();
   const firstUpcoming = episodes.findIndex((episode) => episode.airingAt * 1000 > now);
   return (
     // APG: a panel with nothing focusable in it is a tab stop itself.
     <section role="tabpanel" id="giorno-scelto" aria-labelledby={`tab-${date}`} tabIndex={episodes.length ? undefined : 0} className="mt-6">
-      <h2 className="text-h2">{fullDayLabel(date)}</h2>
+      <h2 className="text-h2">{fullDayLabel(date, locale)}</h2>
       {episodes.length === 0 ? (
-        <p className="mt-4 text-ink-muted">Nessun episodio in questo giorno{whose && ` degli anime ${whose}`}.</p>
+        <p className="mt-4 text-ink-muted">{t(whose === "yours" ? "calendar.noEpisodesYours" : whose === "demo" ? "calendar.noEpisodesDemo" : "calendar.noEpisodes")}</p>
       ) : (
         <ol className="calendar-day mt-4">
           {episodes.map((episode, index) => (
@@ -225,13 +231,15 @@ function DayPanel({
 }
 
 function EpisodeRow({ episode, aired, nowMark }: { episode: ScheduledEpisode; aired: boolean; nowMark: boolean }) {
-  const title = animeTitle(episode.media.title);
+  const { t, locale } = useI18n();
+  const title = animeTitle(episode.media.title, t);
+  const time = new Intl.DateTimeFormat(intlLocale[locale], { hour: "2-digit", minute: "2-digit" });
   return (
     <>
       {/* Visual only: "già uscito" already tells screen readers which side of now an episode is. */}
       {nowMark && (
         <li aria-hidden="true" className="now-mark">
-          Adesso
+          {t("calendar.now")}
         </li>
       )}
       <li>
@@ -247,9 +255,9 @@ function EpisodeRow({ episode, aired, nowMark }: { episode: ScheduledEpisode; ai
               {time.format(episode.airingAt * 1000)}
             </time>
             <span>
-              {aired && <span className="sr-only">Già uscito: </span>}
+              {aired && <span className="sr-only">{t("calendar.aired")}</span>}
               <span className="line-clamp-2 font-medium">{title}</span>{" "}
-              <span className={`text-small tabular-nums ${aired ? "" : "text-ink-muted"}`}>Ep. {episode.episode}</span>
+              <span className={`text-small tabular-nums ${aired ? "" : "text-ink-muted"}`}>{t("card.episodeShort", { episode: episode.episode })}</span>
             </span>
           </span>
         </Link>
@@ -260,9 +268,10 @@ function EpisodeRow({ episode, aired, nowMark }: { episode: ScheduledEpisode; ai
 
 /** Same rough shape as the tabs and rows, until the browser knows its date and time zone. */
 function WaitingWeek() {
+  const { t } = useI18n();
   return (
     <div aria-busy="true" className="mt-6">
-      <p className="sr-only">Caricamento…</p>
+      <p className="sr-only">{t("common.loading")}</p>
       <div aria-hidden="true">
         <div className="day-tabs">
           {Array.from({ length: 7 }, (_, index) => (
@@ -287,36 +296,38 @@ type ListQuery = ReturnType<typeof useMyList> | ReturnType<typeof useDemoList>;
  * session, demo list missing, AniList down). Without login it is the demo list, with its notice.
  */
 function listFilter(
+  t: T,
+  loginHref: string,
   query: ListQuery,
   loggedIn: boolean,
 ): { ids?: Set<number>; status: string; shown?: boolean; extra?: ReactNode; action?: ReactNode; notice?: ReactNode } {
-  const login = (text: string) => (
-    <Link href="/accesso?da=%2Fcalendario" className="text-cyan underline underline-offset-2">
-      {text}
+  const login = (chunks: ReactNode) => (
+    <Link href={loginHref} className="text-cyan underline underline-offset-2">
+      {chunks}
     </Link>
   );
   if (query.error instanceof NotLoggedInError) {
-    return { status: "La sessione con AniList è scaduta.", shown: true, extra: <>{login("Accedi di nuovo")} per filtrare la tua lista.</> };
+    return { status: t("calendar.expired"), shown: true, extra: t.rich("calendar.loginAgain", { login }) };
   }
   if (!loggedIn && query.error instanceof AniListError && query.error.status === 404) {
     return {
-      status: "La lista dimostrativa non è disponibile in questo momento.",
+      status: t("calendar.demoUnavailable"),
       shown: true,
-      extra: <>{login("Accedi con AniList")} per filtrare la tua lista.</>,
+      extra: t.rich("calendar.loginWithAniList", { login }),
     };
   }
   if (query.isError) {
     return {
-      status: "Non riesco a raggiungere AniList in questo momento. Riprova tra qualche minuto.",
+      status: t("errors.unreachable"),
       shown: true,
       action: (
         <button type="button" onClick={() => query.refetch()} className="button mt-3">
-          Riprova
+          {t("common.retry")}
         </button>
       ),
     };
   }
-  if (query.isPending) return { status: "Leggo la lista…" };
+  if (query.isPending) return { status: t("calendar.reading") };
 
   const data = query.data;
   const entries = Array.isArray(data) ? data : data.entries;
@@ -324,9 +335,8 @@ function listFilter(
   const notice =
     !loggedIn && !Array.isArray(data) ? (
       <p className="mt-3 text-small text-ink-muted">
-        Modalità demo: episodi degli anime nella lista pubblica di {data.userName} su AniList.{" "}
-        {login("Accedi con AniList")} per usare la tua.
+        {t.rich("calendar.demoNotice", { name: data.userName, login })}
       </p>
     ) : null;
-  return { ids, notice, status: loggedIn ? "Solo gli anime della tua lista." : "Solo gli anime della lista dimostrativa." };
+  return { ids, notice, status: loggedIn ? t("calendar.onlyYours") : t("calendar.onlyDemo") };
 }

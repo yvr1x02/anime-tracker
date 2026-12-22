@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { Link, useLocalePath } from "@/i18n/link";
 import { AnimeCardSkeleton } from "@/components/anime-card";
 import { AnimeList } from "@/components/anime-list";
 import { AniListRateLimitError } from "@/lib/anilist/client";
@@ -28,8 +29,9 @@ export function OwnList({
   placeholder?: ReactNode;
   children: (entries: ListEntry[]) => ReactNode;
 }) {
+  const t = useTranslations();
   const list = useMyList();
-  const login = `/accesso?da=${encodeURIComponent(path)}`;
+  const login = `/accesso?da=${encodeURIComponent(useLocalePath()(path))}`;
   const waitSeconds =
     list.fetchStatus === "fetching" && list.failureReason instanceof AniListRateLimitError
       ? list.failureReason.retryAfterSeconds
@@ -38,11 +40,13 @@ export function OwnList({
   if (list.error instanceof NotLoggedInError) {
     return (
       <p role="status" className="mt-6 max-w-2xl">
-        La sessione con AniList è scaduta o è stata revocata.{" "}
-        <Link href={login} className="text-cyan underline underline-offset-2">
-          Accedi di nuovo
-        </Link>{" "}
-        per vedere la tua lista.
+        {t.rich("ownList.expired", {
+          login: (chunks) => (
+            <Link href={login} className="text-cyan underline underline-offset-2">
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     );
   }
@@ -51,10 +55,10 @@ export function OwnList({
     return (
       <>
         <p role="status" className="mt-6">
-          Non riesco a raggiungere AniList in questo momento. Riprova tra qualche minuto.
+          {t("errors.unreachable")}
         </p>
         <button type="button" onClick={() => list.refetch()} className="button mt-4">
-          Riprova
+          {t("common.retry")}
         </button>
       </>
     );
@@ -64,9 +68,7 @@ export function OwnList({
     return (
       <div aria-busy="true" className="mt-8">
         <p role="status" className={waitSeconds === null ? "sr-only" : undefined}>
-          {waitSeconds === null
-            ? "Caricamento…"
-            : `AniList sta ricevendo troppe richieste. Riprovo tra ${waitSeconds} ${waitSeconds === 1 ? "secondo" : "secondi"}.`}
+          {waitSeconds === null ? t("common.loading") : t("search.rateLimited", { count: waitSeconds })}
         </p>
         {placeholder ?? (
           <ul aria-hidden="true" className={`${cardGrid} mt-6`}>

@@ -38,7 +38,12 @@ describe("streamingLinks", () => {
       link({ id: 5, site: "Disney Plus" }),
     ]);
     expect(result.map((item) => item.id)).toEqual([3, 2, 5, 1, 4]);
-    expect(result.map((item) => item.language)).toEqual(["in italiano", null, null, "in inglese", "in giapponese"]);
+    expect(result.map((item) => item.language)).toEqual(["Italian", null, null, "English", "Japanese"]);
+  });
+
+  it("puts English first on English pages", () => {
+    const result = streamingLinks([link({ id: 1, site: "A", language: "Italian" }), link({ id: 2, site: "B", language: "English" })], "English");
+    expect(result.map((item) => item.language)).toEqual(["English", "Italian"]);
   });
 
   it("drops a repeated site in the same language", () => {

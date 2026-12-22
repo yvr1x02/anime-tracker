@@ -1,3 +1,4 @@
+import { intlLocale, type Locale } from "@/i18n/locales";
 // Calendar weeks (SPEC, "Calendario"): Monday to Sunday in the viewer's time zone. Dates are "YYYY-MM-DD"
 // strings, worked out with calendar arithmetic, never by adding 24 hours, so daylight saving can't shift them.
 
@@ -83,26 +84,25 @@ export function groupByDay<T extends { airingAt: number }>(
   return days;
 }
 
-const shortWeekday = new Intl.DateTimeFormat("it-IT", { weekday: "short", timeZone: "UTC" });
-const fullDay = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const formatter = (locale: Locale, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(intlLocale[locale], { ...options, timeZone: "UTC" });
 
 /** A day's tab: "lun", "23". */
-export function tabLabel(date: string): { weekday: string; day: number } {
-  return { weekday: shortWeekday.format(toUtc(date)), day: Number(date.slice(8)) };
+export function tabLabel(date: string, locale: Locale): { weekday: string; day: number } {
+  return { weekday: formatter(locale, { weekday: "short" }).format(toUtc(date)), day: Number(date.slice(8)) };
 }
 
 /** The chosen day's heading and the tab's full name: "lunedì 23 novembre". */
-export function fullDayLabel(date: string): string {
-  return fullDay.format(toUtc(date));
+export function fullDayLabel(date: string, locale: Locale): string {
+  return formatter(locale, { weekday: "long", day: "numeric", month: "long" }).format(toUtc(date));
 }
 
-const dayMonth = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", timeZone: "UTC" });
-const dayMonthYear = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-/** "23–29 novembre", "30 novembre – 6 dicembre", "29 dicembre 2026 – 4 gennaio 2027". */
-export function weekRangeLabel(monday: string): string {
+/** "23–29 novembre", "30 novembre – 6 dicembre", "29 dicembre 2026 – 4 gennaio 2027"; "23–29 November" in English. */
+export function weekRangeLabel(monday: string, locale: Locale): string {
   const sunday = addDays(monday, 6);
+  const dayMonth = formatter(locale, { day: "numeric", month: "long" });
   if (monday.slice(0, 4) !== sunday.slice(0, 4)) {
+    const dayMonthYear = formatter(locale, { day: "numeric", month: "long", year: "numeric" });
     return `${dayMonthYear.format(toUtc(monday))} – ${dayMonthYear.format(toUtc(sunday))}`;
   }
   if (monday.slice(0, 7) !== sunday.slice(0, 7)) {

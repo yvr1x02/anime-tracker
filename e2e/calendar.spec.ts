@@ -20,20 +20,20 @@ async function fixClock(page: Page, request: APIRequestContext) {
 }
 test.beforeEach(async ({ page, request }) => fixClock(page, request));
 
-const tab = (page: Page, date: string) => page.getByRole("tab", { name: new RegExp(`^${fullDayLabel(date)}\\b`) });
+const tab = (page: Page, date: string) => page.getByRole("tab", { name: new RegExp(`^${fullDayLabel(date, "it")}\\b`) });
 const panel = (page: Page) => page.getByRole("tabpanel");
 
 test("opens on today: the week's seven days with their counts, without adult anime", async ({ page }) => {
   await page.goto("/calendario");
 
   await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
-  await expect(page.getByText(weekRangeLabel(thisMonday()), { exact: true })).toBeVisible();
+  await expect(page.getByText(weekRangeLabel(thisMonday(), "it"), { exact: true })).toBeVisible();
   await expect(page.getByText("nel fuso del tuo browser (Europe/Rome)")).toBeVisible();
   await expect(page.getByRole("tablist", { name: "Giorni della settimana" }).getByRole("tab")).toHaveCount(7);
 
   await expect(tab(page, today())).toHaveAttribute("aria-selected", "true");
-  await expect(tab(page, today())).toHaveAccessibleName(`${fullDayLabel(today())}, oggi, 3 episodi`);
-  await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText(fullDayLabel(today()));
+  await expect(tab(page, today())).toHaveAccessibleName(`${fullDayLabel(today(), "it")}, oggi, 3 episodi`);
+  await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText(fullDayLabel(today(), "it"));
   const row = panel(page).getByRole("link", { name: /Hoshi no Kioku Ep\. 13/ });
   await expect(row).toHaveAttribute("href", "/anime/1");
 
@@ -61,7 +61,7 @@ test("from the keyboard the arrows, Home and End choose the day; the address fol
   await expect(tab(page, sunday)).toBeFocused();
   await expect(tab(page, sunday)).toHaveAttribute("aria-selected", "true");
   await expect(page).toHaveURL(`/calendario?giorno=${sunday}`);
-  await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText(fullDayLabel(sunday));
+  await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText(fullDayLabel(sunday, "it"));
 
   // From Sunday the right arrow wraps to Monday; Home stays there; the left arrow goes back to Sunday.
   await page.keyboard.press("ArrowRight");
@@ -82,7 +82,7 @@ test("a day in the address opens on that day, in its week", async ({ page }) => 
   const serie = localDate((noon + 3 * 24 * HOUR) * 1000, ROME);
   await page.goto(`/calendario?giorno=${serie}`);
 
-  await expect(page.getByText(weekRangeLabel(currentMonday((noon + 3 * 24 * HOUR) * 1000, ROME)), { exact: true })).toBeVisible();
+  await expect(page.getByText(weekRangeLabel(currentMonday((noon + 3 * 24 * HOUR) * 1000, ROME), "it"), { exact: true })).toBeVisible();
   await expect(tab(page, serie)).toHaveAttribute("aria-selected", "true");
   await expect(panel(page).getByRole("link", { name: /Serie in corso Ep\. 6/ })).toBeVisible();
 });
@@ -93,7 +93,7 @@ test("the next week opens on Monday; back to this week opens on today", async ({
 
   await page.getByRole("link", { name: "Settimana successiva" }).click();
   await expect(page).toHaveURL(`/calendario?giorno=${nextMonday}`);
-  await expect(page.getByText(weekRangeLabel(nextMonday), { exact: true })).toBeVisible();
+  await expect(page.getByText(weekRangeLabel(nextMonday, "it"), { exact: true })).toBeVisible();
   await expect(tab(page, nextMonday)).toHaveAttribute("aria-selected", "true");
 
   const ep14 = addDays(today(), 7);
@@ -115,12 +115,12 @@ test("old ?settimana= links go to ?giorno= on that Monday", async ({ page }) => 
 test("12 weeks ahead is the last; a day beyond, in a past week or malformed goes back to today", async ({ page }) => {
   const last = addDays(thisMonday(), 7 * MAX_WEEKS_AHEAD);
   await page.goto(`/calendario?giorno=${last}`);
-  await expect(page.getByText(weekRangeLabel(last), { exact: true })).toBeVisible();
+  await expect(page.getByText(weekRangeLabel(last, "it"), { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Settimana successiva" })).toHaveCount(0);
 
   for (const bad of [addDays(last, 7), "oggi", addDays(thisMonday(), -14), "2026-02-30"]) {
     await page.goto(`/calendario?giorno=${bad}`);
-    await expect(page.getByText(weekRangeLabel(thisMonday()), { exact: true })).toBeVisible();
+    await expect(page.getByText(weekRangeLabel(thisMonday(), "it"), { exact: true })).toBeVisible();
     await expect(tab(page, today())).toHaveAttribute("aria-selected", "true");
   }
 });
@@ -132,10 +132,10 @@ test("a week AniList gives only in part is never shown, and the failure is not c
 
   await page.goto(`/calendario?giorno=${monday}`);
   await expect(page.getByRole("heading", { level: 1, name: "Pagina non disponibile" })).toBeVisible();
-  await expect(page.getByText(weekRangeLabel(monday))).toHaveCount(0);
+  await expect(page.getByText(weekRangeLabel(monday, "it"))).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByText(weekRangeLabel(monday), { exact: true })).toBeVisible();
+  await expect(page.getByText(weekRangeLabel(monday, "it"), { exact: true })).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(7);
 });
 
@@ -168,7 +168,7 @@ test.describe("Solo la mia lista", () => {
     await expect(page.getByRole("status")).toHaveText("Solo gli anime della lista dimostrativa.");
     await expect(panel(page).getByRole("link", { name: /Hoshi no Kioku Ep\. 13/ })).toBeVisible();
     await expect(panel(page).getByRole("link", { name: /Senza palinsesto/ })).toHaveCount(0);
-    await expect(tab(page, today())).toHaveAccessibleName(`${fullDayLabel(today())}, oggi, 2 episodi`);
+    await expect(tab(page, today())).toHaveAccessibleName(`${fullDayLabel(today(), "it")}, oggi, 2 episodi`);
   });
 });
 

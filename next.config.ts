@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { ANILIST_API_URL, aniListEndpoints, assertRealAniListOnVercel } from "./src/lib/anilist/endpoints";
 
 // Read by `next build` and `next start`: on Vercel a fake AniList address stops both (ADR-0004).
@@ -52,4 +53,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// ADR-0006: next-intl reads the language's messages from src/i18n/request.ts.
+export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);

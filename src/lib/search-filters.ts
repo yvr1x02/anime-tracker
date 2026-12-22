@@ -1,4 +1,5 @@
 import type { MediaFormat, MediaSort, MediaStatus } from "@/gql/graphql";
+import type { Translate } from "@/i18n/translate";
 import { formatLabel, genreLabel, statusLabel } from "@/lib/anime-labels";
 
 // M11: the Ricerca's filters (SPEC, "Ricerca"). They live in the address, so a filtered search can be shared
@@ -30,11 +31,12 @@ export const FORMATS = ["TV", "TV_SHORT", "MOVIE", "SPECIAL", "OVA", "ONA", "MUS
 export const STATUSES = ["RELEASING", "FINISHED", "NOT_YET_RELEASED", "HIATUS", "CANCELLED"] as const satisfies readonly MediaStatus[];
 
 // "" is the default: by relevance with a title, by popularity without one.
+// Their labels are search.sort.* in the messages.
 export const SORTS = {
-  popolarita: { label: "Popolarità", sort: "POPULARITY_DESC" },
-  punteggio: { label: "Punteggio", sort: "SCORE_DESC" },
-  recenti: { label: "Più recenti", sort: "START_DATE_DESC" },
-} as const satisfies Record<string, { label: string; sort: MediaSort }>;
+  popolarita: { sort: "POPULARITY_DESC" },
+  punteggio: { sort: "SCORE_DESC" },
+  recenti: { sort: "START_DATE_DESC" },
+} as const satisfies Record<string, { sort: MediaSort }>;
 
 export const FIRST_YEAR = 1940;
 /** The last year offered: AniList already lists anime announced for next year. */
@@ -101,8 +103,8 @@ export function searchVariables(term: string, filters: SearchFilters) {
 }
 
 /** "Azione · Film · 2024": the filters in words, for the results line and the empty message. */
-export function describeFilters({ genre, format, status, year }: SearchFilters) {
-  return [genre && genreLabel(genre), format && formatLabel[format], status && statusLabel[status], year?.toString()]
+export function describeFilters(t: Translate, { genre, format, status, year }: SearchFilters) {
+  return [genre && genreLabel(t, genre), format && formatLabel(t, format), status && statusLabel(t, status), year?.toString()]
     .filter(Boolean)
     .join(" · ");
 }

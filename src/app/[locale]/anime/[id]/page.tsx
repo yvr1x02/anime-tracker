@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/link";
 import { BackLink } from "@/components/back-link";
 import { CastList } from "@/components/cast-list";
 import { CoverImage } from "@/components/cover-image";
@@ -70,37 +71,42 @@ async function getSamePremise(id: number, tags: string[]) {
   }
 }
 
-export async function generateMetadata({ params }: PageProps<"/anime/[id]">): Promise<Metadata> {
-  const { anime } = await getAnime((await params).id);
+export async function generateMetadata({ params }: PageProps<"/[locale]/anime/[id]">): Promise<Metadata> {
+  const { locale, id } = await params;
+  const t = await getTranslations({ locale });
+  const { anime } = await getAnime(id);
   return {
-    title: animeTitle(anime.title),
+    title: animeTitle(anime.title, t),
     description: descriptionToParagraphs(anime.description)[0]?.slice(0, 160),
   };
 }
 
-export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]">) {
-  const { anime, fetchedAt } = await getAnime((await params).id);
-  const title = animeTitle(anime.title);
+export default async function AnimeDetailPage({ params }: PageProps<"/[locale]/anime/[id]">) {
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+  const { anime, fetchedAt } = await getAnime(id);
+  const title = animeTitle(anime.title, t);
   const englishTitle = anime.title?.english && anime.title.english !== title ? anime.title.english : null;
   const paragraphs = descriptionToParagraphs(anime.description);
   const genres = (anime.genres ?? []).filter((genre): genre is string => Boolean(genre));
   const studios = (anime.studios?.nodes ?? []).filter((studio) => studio !== null);
-  const season = seasonText(anime.season, anime.seasonYear);
-  const label = formatSeasonLine(anime.format, anime.season, anime.seasonYear);
+  const season = seasonText(t, anime.season, anime.seasonYear);
+  const label = formatSeasonLine(t, anime.format, anime.season, anime.seasonYear);
   const facts = [
-    anime.episodes && episodesLabel(anime.episodes),
+    anime.episodes && episodesLabel(t, anime.episodes),
     anime.duration && `${anime.duration} min`,
     studios[0]?.name,
   ].filter(Boolean);
   const info = [
-    ["Formato", anime.format && formatLabel[anime.format]],
-    ["Episodi", anime.episodes],
-    ["Durata", anime.duration && `${anime.duration} min a episodio`],
-    ["Stagione", season],
-    ["Stato", anime.status && statusLabel[anime.status]],
+    [t("detail.format"), anime.format && formatLabel(t, anime.format)],
+    [t("detail.episodes"), anime.episodes],
+    [t("detail.duration"), anime.duration && t("detail.perEpisode", { minutes: anime.duration })],
+    [t("detail.season"), season],
+    [t("detail.status"), anime.status && statusLabel(t, anime.status)],
   ].filter((row): row is [string, string | number] => Boolean(row[1]));
   const tint = coverTintProps(anime.coverImage?.color);
-  const watchLinks = streamingLinks(anime.externalLinks);
+  const watchLinks = streamingLinks(anime.externalLinks, locale === "en" ? "English" : "Italian");
   const trailer = trailerVideo(anime.trailer);
   const cast = castRows(anime.characters?.edges);
   const premise = await getSamePremise(anime.id, premiseTags(anime.tags));
@@ -165,13 +171,13 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
           <section aria-labelledby="trama">
             <div className="flex flex-wrap items-baseline gap-x-3">
               <h2 id="trama" className="text-h2">
-                Trama
+                {t("detail.plot")}
               </h2>
-              {paragraphs.length > 0 && <p className="text-small text-ink-muted">(in inglese, da AniList)</p>}
+              {paragraphs.length > 0 && <p className="text-small text-ink-muted">{t("detail.plotSource")}</p>}
             </div>
             {paragraphs.length > 0 ? (
               // AniList only has English plots: lang lets screen readers switch voice (WCAG 3.1.2).
-              <div lang="en">
+              <div lang={locale === "en" ? undefined : "en"}>
                 {paragraphs.map((paragraph, index) => (
                   <p key={index} className="mt-4 whitespace-pre-line">
                     {paragraph}
@@ -179,19 +185,19 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
                 ))}
               </div>
             ) : (
-              <p className="mt-4 text-ink-muted">Trama non disponibile.</p>
+              <p className="mt-4 text-ink-muted">{t("detail.noPlot")}</p>
             )}
           </section>
 
           {genres.length > 0 && (
             <section aria-labelledby="generi">
               <h2 id="generi" className="text-h2">
-                Generi
+                {t("detail.genres")}
               </h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {genres.map((genre) => (
-                  <li key={genre} lang={genreLang(genre)} className="genre-chip rounded-full px-3 py-1 text-small">
-                    {genreLabel(genre)}
+                  <li key={genre} lang={genreLang(genre, locale)} className="genre-chip rounded-full px-3 py-1 text-small">
+                    {genreLabel(t, genre)}
                   </li>
                 ))}
               </ul>
@@ -203,11 +209,11 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
           <UpcomingEpisodes schedule={anime.airingSchedule?.nodes} />
         </div>
 
-        <aside aria-label="Scheda" className="flex flex-col gap-4 self-start lg:sticky lg:top-[88px]">
+        <aside aria-label={t("detail.sheet")} className="flex flex-col gap-4 self-start lg:sticky lg:top-[88px]">
           <WhereToWatch links={watchLinks} />
           <section aria-labelledby="informazioni" className="panel-soft rounded-panel bg-surface px-6 py-5">
             <h2 id="informazioni" className="text-h3">
-              Informazioni
+              {t("detail.info")}
             </h2>
             <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-small">
               {info.map(([term, value]) => (
@@ -218,7 +224,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
               ))}
               {anime.title?.native && (
                 <div className="contents">
-                  <dt className="text-ink-muted">Titolo originale</dt>
+                  <dt className="text-ink-muted">{t("detail.nativeTitle")}</dt>
                   <dd lang="ja">{anime.title.native}</dd>
                 </div>
               )}
@@ -228,7 +234,7 @@ export default async function AnimeDetailPage({ params }: PageProps<"/anime/[id]
           {studios.length > 0 && (
             <section aria-labelledby="studi" className="panel-soft rounded-panel bg-surface px-6 py-5">
               <h2 id="studi" className="text-h3">
-                Studi
+                {t("detail.studios")}
               </h2>
               <ul className="mt-3 text-small">
                 {studios.map((studio) => (

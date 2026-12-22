@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { localePath } from "@/i18n/paths";
 import { isSameOrigin } from "@/lib/auth/request-checks";
 import { clearSession } from "@/lib/auth/server";
 
@@ -10,7 +11,9 @@ export function POST(request: NextRequest) {
   if (!isSameOrigin(request.headers.get("origin"), request.url)) {
     return new NextResponse("Richiesta non valida.", { status: 403 });
   }
-  const response = NextResponse.redirect(new URL("/accesso?esito=uscito", request.url), 303);
+  // ?lingua=en from the header's form: the login page in the language the user was reading (ADR-0006).
+  const locale = request.nextUrl.searchParams.get("lingua") === "en" ? "en" : "it";
+  const response = NextResponse.redirect(new URL(localePath(locale, "/accesso?esito=uscito"), request.url), 303);
   clearSession(response);
   return response;
 }
