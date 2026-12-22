@@ -11,7 +11,8 @@ function keys(messages: object, prefix = ""): string[] {
 
 /** The {placeholders} and <tags> a message uses, so a translation can't drop or rename one. */
 function slots(text: string): string[] {
-  const names = [...text.matchAll(/\{\s*(\w+)\s*[,}]|<(\w+)>/g)].map((match) => match[1] ?? `<${match[2]}>`);
+  // A plural or select branch ("one {episodio}") is text, not a placeholder.
+  const names = [...text.matchAll(/(?<!(?:zero|one|two|few|many|other|=\d+)\s*)\{\s*(\w+)\s*[,}]|<(\w+)>/g)].map((match) => match[1] ?? `<${match[2]}>`);
   return [...new Set(names)].sort();
 }
 

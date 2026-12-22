@@ -23,6 +23,7 @@ Gli screenshot usano i dati inventati del finto AniList dei test (`npm run scree
 - **La mia lista:** la lista di AniList con i filtri per stato e per voto, "+1" per gli episodi visti, modifica di stato, episodi, voto e note.
 - **Calendario:** la settimana un giorno alla volta, gli orari nel fuso del browser, il filtro "Solo la mia lista".
 - **Statistiche:** episodi e ore guardate, voto medio, anime per stato, distribuzione dei voti, generi e studi più presenti.
+- **Wrapped:** il proprio anno in anime a schede, come le storie (anime finiti, ore, generi, studio, il preferito, il mese più pieno), con un'immagine di riepilogo da scaricare o condividere, disegnata nel browser.
 
 ## Decisioni principali
 

@@ -184,7 +184,8 @@ const listEntry = (id, mediaId, status, progress, score, updatedAt, createdAt = 
 // and two in Da vedere added 150 and 40 days ago. Scores 8, 8,5 and 6 for the score chart.
 let demoLists = [
   { entries: [listEntry(101, 1, "CURRENT", 5, 8, 300), listEntry(105, 11, "CURRENT", 3, 6, 400)] },
-  { entries: [listEntry(102, 4, "COMPLETED", 1, 8.5, 200)] },
+  // Finished on 3 November 2025, for the Wrapped; the test user's own completed entry has no end date.
+  { entries: [{ ...listEntry(102, 4, "COMPLETED", 1, 8.5, 200), completedAt: { year: 2025, month: 11, day: 3 } }] },
   { entries: [listEntry(103, 3, "PLANNING", 0, 0, 500), listEntry(106, 13, "PLANNING", 0, 0, 450, startedAt - 40 * DAY)] },
   {
     isCustomList: true,
