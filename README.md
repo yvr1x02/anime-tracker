@@ -2,7 +2,7 @@
 
 *"You seen it?"*: l'hai visto? È anche la domanda a cui risponde l'app. Fino a dicembre 2026 si chiamava Anime Tracker.
 
-**Provalo online: [anime-tracker-three.vercel.app](https://anime-tracker-three.vercel.app)**, il modo migliore per vedere l'app. Senza account si usano Home, Ricerca, Dettaglio, Calendario e, in sola lettura, la lista di un profilo dimostrativo; con un account AniList si segue e si modifica la propria lista.
+**Provalo online: [yuseen.vercel.app](https://yuseen.vercel.app)**, il modo migliore per vedere l'app. Senza account si usano Home, Ricerca, Dettaglio, Calendario e, in sola lettura, la lista di un profilo dimostrativo; con un account AniList si segue e si modifica la propria lista.
 
 Client non ufficiale e complementare di [AniList](https://anilist.co) per seguire i propri anime, basato sulla sua [API GraphQL](https://docs.anilist.co/). È un progetto-esercizio per il portfolio, non un prodotto: conta la qualità dell'esecuzione (codice, interfaccia, accessibilità, documentazione), non il numero di funzioni. Interfaccia in italiano e in inglese (sotto `/en`).
 
