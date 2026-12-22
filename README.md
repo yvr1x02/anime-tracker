@@ -64,7 +64,7 @@ Le variabili d'ambiente sono solo lato server: `ANILIST_CLIENT_ID`, `ANILIST_CLI
 - [Specifica](docs/SPEC.md): cosa fa l'app, schermata per schermata.
 - [Design](docs/DESIGN.md): colori, tipografia, componenti, effetti, accessibilità e budget di prestazioni.
 - [Milestone](docs/MILESTONES.md): il piano di lavoro, da M0 a M12, con le decisioni prese lungo la strada.
-- Decisioni: [ADR-0001](docs/adr/0001-stack.md) stack, [ADR-0002](docs/adr/0002-lista-nel-browser.md) lista nel browser (sostituito), [ADR-0003](docs/adr/0003-dati-cache-rate-limit.md) richieste, cache e limiti, [ADR-0004](docs/adr/0004-client-anilist-con-login.md) client complementare con login, [ADR-0005](docs/adr/0005-produzione-sicurezza-pwa.md) produzione: sicurezza, PWA e CI.
+- Decisioni: [ADR-0001](docs/adr/0001-stack.md) stack, [ADR-0002](docs/adr/0002-lista-nel-browser.md) lista nel browser (sostituito), [ADR-0003](docs/adr/0003-dati-cache-rate-limit.md) richieste, cache e limiti, [ADR-0004](docs/adr/0004-client-anilist-con-login.md) client complementare con login, [ADR-0005](docs/adr/0005-produzione-sicurezza-pwa.md) produzione: sicurezza, PWA e CI, [ADR-0006](docs/adr/0006-lingue.md) lingue.
 
 ---
 
