@@ -111,6 +111,15 @@ Calcolate a partire dalla lista personale letta da AniList, con una sola richies
 - **Cosa conta per "più visti"** (generi e studi): tutte le voci tranne "Da vedere", perché un anime mai iniziato non è stato visto (decisione del 2026-11-23). A parità di numero, ordine alfabetico.
 - Si calcolano dalla lista già letta: generi (`Media.genres`) e studi (`Media.studios`, con `isAnimationStudio`) si aggiungono ai suoi campi, senza richieste in più ad AniList.
 
+### 6b. Wrapped (M12)
+
+Il proprio anno in anime, a `/wrapped` (`/en/wrapped` in inglese), con un link da Statistiche. Come le Statistiche si calcola dalla lista già letta: nessuna richiesta in più ad AniList, niente salvato. Senza login: la lista demo.
+
+- **Quali anime:** quelli completati (o in rewatch) con la data di fine (`completedAt`) nell'anno scelto. Un anime completato senza data non si può mettere in un anno: la pagina dice quanti sono.
+- **Anno:** quelli che hanno almeno un anime finito, dal più recente; `?anno=` sceglie, cambiato sul posto come `?giorno=` del Calendario. Un anno senza dati porta al più recente.
+- **Schede**, una alla volta come le storie, con Indietro e Avanti (carosello APG senza rotazione automatica; la scheda nuova si annuncia; con il movimento ridotto appare senza scorrere): l'anno con gli anime finiti; il tempo (ore, episodi, film); i 3 generi più presenti; lo studio d'animazione dell'anno; il preferito (il voto più alto, a parità l'ultimo finito); il mese con più anime finiti; il riepilogo. Le schede senza dati non compaiono.
+- **Immagine di riepilogo:** disegnata nel browser su un canvas (1080×1350, colori e caratteri dell'app), solo testo: le copertine vengono da un altro sito e non si possono disegnare. Si scarica, o si condivide dove il browser condivide file. Non passa da nessun server.
+
 ### 7. Cosa guardo stasera?
 
 La funzione principale del sito: aiuta a scegliere cosa guardare nel tempo che si ha.
@@ -175,7 +184,6 @@ I dati dell'anime che servono a lista e statistiche (titolo, copertina, numero e
 - Funzioni social
 - Notifiche
 - Raccomandazioni
-- Wrapped annuale (milestone successiva, basata sulle statistiche)
 
 ## Requisiti trasversali
 

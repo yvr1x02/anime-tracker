@@ -1033,3 +1033,42 @@
     animation: none;
   }
 }
+
+/* The Wrapped (M12): story-like bars over the slides, one per slide, filled up to the one shown. */
+@layer components {
+  .wrapped-bars {
+    display: flex;
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .wrapped-bars > span {
+    flex: 1;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background-color: var(--color-raised);
+  }
+
+  .wrapped-bars > span[data-done] {
+    background-color: var(--color-pink);
+    box-shadow: 0 0 8px rgb(255 92 138 / 0.6);
+  }
+
+  .wrapped-slide {
+    min-height: 24rem;
+  }
+
+  /* A new slide slides in; with reduced motion it just appears. */
+  @media (prefers-reduced-motion: no-preference) {
+    .wrapped-slide {
+      animation: wrapped-in 300ms ease-out;
+    }
+  }
+
+  @keyframes wrapped-in {
+    from {
+      opacity: 0;
+      transform: translateX(1.5rem);
+    }
+  }
+}
